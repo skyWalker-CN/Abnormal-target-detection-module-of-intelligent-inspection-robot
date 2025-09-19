@@ -1,0 +1,4351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智能巡检机器人监控平台</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+    
+    :root {
+      /* 科幻色彩方案 */
+      --bg-primary: #0a0f1c;
+      --bg-secondary: #10131a;
+      --bg-tertiary: #1a1f2e;
+      --bg-glass: rgba(26, 31, 46, 0.9);
+      --bg-glass-hover: rgba(26, 31, 46, 0.98);
+      
+      /* 霓虹色彩 */
+      --neon-cyan: #00ffff;
+      --neon-blue: #00aaff;
+      --neon-green: #00ff99;
+      --neon-purple: #ff00ff;
+      --neon-pink: #ff0080;
+      --neon-orange: #ff6600;
+      
+      /* 功能色彩 */
+      --accent-primary: var(--neon-cyan);
+      --accent-secondary: var(--neon-blue);
+      --success: var(--neon-green);
+      --danger: #ff3b3b;
+      --warn: #ffc107;
+      
+      /* 发光效果 */
+      --glow-primary: 0 0 8px var(--neon-cyan), 0 0 16px var(--neon-cyan), 0 0 24px var(--neon-cyan);
+      --glow-secondary: 0 0 6px var(--neon-blue), 0 0 12px var(--neon-blue);
+      --glow-success: 0 0 6px var(--neon-green), 0 0 12px var(--neon-green);
+      --glow-danger: 0 0 6px var(--danger), 0 0 12px var(--danger);
+      
+      /* 字体 */
+      --font-display: 'Orbitron', monospace;
+      --font-body: 'Rajdhani', sans-serif;
+      
+      /* 动画 */
+      --transition-fast: 0.2s ease;
+      --transition-medium: 0.3s ease;
+      --transition-slow: 0.5s ease;
+    }
+    
+    * { 
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: var(--font-body);
+      background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, var(--bg-tertiary) 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+    
+    /* 背景网格效果 */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(rgba(0, 170, 255, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 170, 255, 0.1) 1px, transparent 1px);
+      background-size: 50px 50px;
+      pointer-events: none;
+      z-index: -1;
+    }
+    
+    /* 导航栏 */
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      height: 64px;
+      background: #131b2a;
+      border-bottom: 2px solid #1eeaff44;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .logo-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .logo-circles {
+      display: flex;
+      align-items: center;
+      position: relative;
+      width: 38px;
+      height: 24px;
+      margin-right: 2px;
+    }
+    .logo-circles .circle.outer {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid #00eaff;
+      border-radius: 50%;
+      margin-right: 6px;
+      box-shadow: 0 0 8px #00eaff99;
+      background: transparent;
+      display: inline-block;
+      animation: logo-outer-pulse 1.8s infinite alternate, logo-outer-rotate 4s linear infinite;
+    }
+    .logo-circles .circle.inner {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #00eaff;
+      box-shadow: 0 0 18px 6px #00eaffcc, 0 0 8px #00eaff99;
+      display: inline-block;
+      animation: logo-inner-breath 1.6s infinite alternate;
+    }
+    .logo-text {
+      font-family: 'Orbitron', 'Rajdhani', 'Microsoft YaHei', Arial, sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #00eaff;
+      letter-spacing: 2px;
+      text-shadow: 0 0 8px #00eaff, 0 0 2px #00eaff;
+      margin-left: 2px;
+    }
+    .nav .menu {
+      display: flex;
+      align-items: center;
+      gap: 25px;
+      flex: 1;
+      justify-content: center;
+    }
+    .nav .menu button {
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-family: 'Orbitron', 'Rajdhani', 'Microsoft YaHei', Arial, sans-serif;
+      font-size: 1.1rem;
+      font-weight: 500;
+      padding: 0 0 6px 0;
+      margin: 0;
+      border-radius: 0;
+      box-shadow: none;
+      border-bottom: none;
+      position: relative;
+      transition: color 0.2s;
+      outline: none;
+      letter-spacing: 1px;
+      min-width: 72px;
+    }
+    .nav .menu button::before {
+      display: none;
+    }
+    .nav .menu button::after {
+      content: '';
+      display: block;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -4px;
+      height: 3px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #00eaff, #00eaff99 60%, #00eaff);
+      box-shadow: 0 2px 6px #00eaff;
+      opacity: 0;
+      transform: scaleX(0.3);
+      transition: all 0.25s;
+      pointer-events: none;
+    }
+    .nav .menu button.active,
+    .nav .menu button:hover {
+      color: #00eaff;
+      text-shadow: 0 0 4px #00eaff;
+    }
+    .nav .menu button.active::after,
+    .nav .menu button:hover::after {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+    .nav .status {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 1rem;
+      font-family: 'Orbitron', 'Rajdhani', 'Microsoft YaHei', Arial, sans-serif;
+    }
+    .nav .status .dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: #00ff99;
+      box-shadow: 0 0 5px #00ff99, 0 0 2px #00ff99;
+      display: inline-block;
+      margin-right: 4px;
+      animation: blink 1.5s ease-in-out infinite alternate;
+    }
+    @keyframes blink {
+      0% { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+    .nav .status .user {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(20, 40, 70, 0.95);
+      border-radius: 20px;
+      padding: 6px 22px;
+      box-shadow: 0 0 8px 2px #00eaff55;
+      font-size: 1.05rem;
+      color: #ffffff;
+      font-family: 'Orbitron', 'Rajdhani', 'Microsoft YaHei', Arial, sans-serif;
+      border: none;
+      transition: box-shadow 0.2s;
+    }
+    .nav .status .user:hover {
+      box-shadow: 0 0 12px 4px #00eaff;
+    }
+    
+    /* 主容器 */
+    .container {
+      display: flex;
+      height: calc(100vh - 70px);
+      width: 100vw;
+      overflow: hidden;
+    }
+    
+    /* 侧边栏 */
+    .sidebar {
+      width: 280px;
+      background: var(--bg-glass);
+      border-right: 2px solid var(--neon-cyan);
+      box-shadow: 5px 0 15px rgba(0, 255, 255, 0.15);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 15px 15px 15px;
+      gap: 20px;
+      min-width: 200px;
+      transition: all var(--transition-medium);
+      backdrop-filter: blur(20px);
+    }
+    
+    .sidebar h3 {
+      margin: 0 0 15px 15px;
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      color: var(--neon-cyan);
+      letter-spacing: 2px;
+      text-shadow: 0 0 5px var(--neon-cyan), 0 0 2px rgba(0, 0, 0, 0.3);
+    }
+    
+    .robot-list {
+      flex: 1 1 0;
+      min-height: 0;
+      max-height: 45vh;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+    
+    .robot-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-glass);
+      border-radius: 12px;
+      padding: 12px 15px;
+      border: 1px solid rgba(0, 170, 255, 0.3);
+      cursor: pointer;
+      transition: all var(--transition-medium);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .robot-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.1), transparent);
+      transition: left var(--transition-medium);
+    }
+    
+    .robot-item:hover::before {
+      left: 100%;
+    }
+    
+    .robot-item.selected, 
+    .robot-item:hover {
+      background: var(--bg-glass-hover);
+      border-color: var(--neon-cyan);
+      box-shadow: var(--glow-secondary);
+      transform: translateX(5px);
+    }
+    
+    .robot-status {
+      width: 12px; 
+      height: 12px; 
+      border-radius: 50%;
+      margin-right: 6px;
+      background: var(--neon-green);
+      box-shadow: 0 0 4px var(--neon-green);
+      animation: pulse 2s ease-in-out infinite alternate;
+    }
+    
+    .robot-status.offline {
+      background: #666;
+      box-shadow: none;
+      animation: none;
+    }
+    
+    .robot-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      font-size: 0.95rem;
+    }
+    
+    .robot-name { 
+      font-weight: 600;
+      color: #ffffff;
+      text-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+    }
+    
+    .robot-pos { 
+      font-size: 0.85rem; 
+      color: var(--neon-blue);
+    }
+    
+    /* 主内容区 */
+    .main {
+      flex: 1 1 0%;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: none;
+      overflow: hidden;
+    }
+    
+    .main-content {
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      padding: 40px 28px 40px 28px;
+      display: block;
+      background: none;
+    }
+    
+    /* 面板组件 */
+    .panel {
+      background: var(--bg-glass);
+      border-radius: 20px;
+      box-shadow: 0 0 8px rgba(0, 170, 255, 0.2);
+      padding: 20px 24px;
+      margin-bottom: 40px;
+      border: 1px solid rgba(0, 170, 255, 0.3);
+      backdrop-filter: blur(20px);
+      transition: all var(--transition-medium);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-blue), var(--neon-green));
+      animation: borderFlow 3s linear infinite;
+    }
+    
+    @keyframes borderFlow {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    
+    .panel:hover {
+      box-shadow: 0 0 12px rgba(0, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+    
+    /* 仪表盘卡片 */
+    .dashboard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: space-between;
+    }
+    
+    .dashboard-card {
+      flex: 1 1 200px;
+      min-width: 200px;
+      max-width: 280px;
+      background: var(--bg-glass);
+      border-radius: 16px;
+      padding: 20px 18px;
+      margin: 0;
+      border: 1px solid rgba(0, 170, 255, 0.3);
+      box-shadow: 0 0 6px rgba(0, 170, 255, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      position: relative;
+      overflow: hidden;
+      transition: all var(--transition-medium);
+      backdrop-filter: blur(15px);
+    }
+    
+    .dashboard-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(180deg, var(--neon-cyan), var(--neon-blue));
+      box-shadow: 0 0 4px var(--neon-cyan);
+    }
+    
+    .dashboard-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+      border-color: var(--neon-cyan);
+    }
+    
+    .dashboard-card .label {
+      font-size: 0.95rem;
+      color: var(--neon-blue);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+    
+    .dashboard-card .value {
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 6px var(--neon-cyan), 0 0 2px rgba(0, 0, 0, 0.3);
+      margin-bottom: 4px;
+    }
+    
+    .dashboard-card .desc {
+      font-size: 0.85rem;
+      color: var(--neon-blue);
+      margin-top: 6px;
+    }
+    
+    /* 地图组件 */
+    .overview-map {
+      width: 100%;
+      height: 240px;
+      background: linear-gradient(45deg, var(--bg-tertiary), var(--bg-secondary));
+      border-radius: 16px;
+      margin-top: 12px;
+      box-shadow: 0 0 6px rgba(0, 170, 255, 0.2);
+      border: 1px solid rgba(0, 170, 255, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .overview-map::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: 
+        linear-gradient(rgba(0, 170, 255, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 170, 255, 0.1) 1px, transparent 1px);
+      background-size: 30px 30px;
+      animation: gridMove 20s linear infinite;
+    }
+    
+    @keyframes gridMove {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(30px, 30px); }
+    }
+    
+    .overview-map::after {
+      content: "机器人分布图 (占位)";
+      position: absolute;
+      left: 50%; 
+      top: 50%; 
+      transform: translate(-50%, -50%);
+      color: rgba(234, 246, 255, 0.8);
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      letter-spacing: 3px;
+      text-shadow: 0 0 8px var(--neon-cyan);
+    }
+    
+    /* 右侧面板 */
+    .right-panel {
+      width: 340px;
+      min-width: 200px;
+      background: var(--bg-glass);
+      border-left: 2px solid var(--neon-cyan);
+      box-shadow: -5px 0 15px rgba(0, 255, 255, 0.15);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 15px 15px 15px;
+      gap: 20px;
+      transition: all var(--transition-medium);
+      backdrop-filter: blur(20px);
+    }
+    
+    .right-panel h3 {
+      margin: 0 0 15px 15px;
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      color: var(--neon-cyan);
+      letter-spacing: 2px;
+      text-shadow: 0 0 5px var(--neon-cyan), 0 0 2px rgba(0, 0, 0, 0.3);
+    }
+    
+    .robot-detail {
+      background: var(--bg-glass);
+      border-radius: 14px;
+      padding: 15px 12px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(0, 170, 255, 0.3);
+      box-shadow: 0 0 6px rgba(0, 170, 255, 0.2);
+      font-size: 0.98rem;
+      backdrop-filter: blur(15px);
+    }
+    
+    .log-list {
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 0.92rem;
+      color: var(--neon-blue);
+      background: var(--bg-glass);
+      border-radius: 12px;
+      padding: 12px 15px;
+      border: 1px solid rgba(0, 170, 255, 0.3);
+      box-shadow: 0 0 6px rgba(0, 170, 255, 0.2);
+      backdrop-filter: blur(15px);
+    }
+    
+    .log-list .log-item {
+      margin-bottom: 6px;
+      white-space: pre-line;
+      padding: 4px 0;
+      border-left: 2px solid transparent;
+      padding-left: 8px;
+      transition: all var(--transition-fast);
+    }
+    
+    .log-list .log-item:hover {
+      border-left-color: var(--neon-cyan);
+      background: rgba(0, 255, 255, 0.1);
+    }
+    
+    /* 底部控制面板 */
+    .bottom-panel {
+      width: 100%;
+      background: var(--bg-glass);
+      border-top: 2px solid var(--neon-cyan);
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 36px;
+      position: fixed;
+      left: 0; 
+      bottom: 0;
+      z-index: 999;
+      box-shadow: 0 -3px 15px rgba(0, 255, 255, 0.2);
+      backdrop-filter: blur(20px);
+    }
+    
+    .bottom-panel .controls {
+      display: flex;
+      gap: 20px;
+    }
+    
+    .bottom-panel button {
+      background: linear-gradient(45deg, var(--neon-blue), var(--neon-cyan));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(0, 170, 255, 0.3);
+      transition: all var(--transition-medium);
+      position: relative;
+      overflow: hidden;
+      letter-spacing: 1px;
+    }
+    
+    .bottom-panel button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left var(--transition-medium);
+    }
+    
+    .bottom-panel button:hover::before {
+      left: 100%;
+    }
+    
+    .bottom-panel button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 10px rgba(0, 255, 255, 0.4);
+    }
+    
+    .bottom-panel button.danger {
+      background: linear-gradient(45deg, var(--danger), #ff6666);
+      box-shadow: 0 0 6px rgba(255, 59, 59, 0.4);
+    }
+    
+    .bottom-panel button.danger:hover {
+      box-shadow: 0 0 12px rgba(255, 59, 59, 0.6);
+    }
+    
+    .bottom-panel button:active {
+      transform: translateY(-1px);
+    }
+    
+    /* 表格样式 */
+    table {
+      width: 100%;
+      color: #ffffff;
+      background: var(--bg-glass);
+      border-radius: 12px;
+      border-collapse: collapse;
+      overflow: hidden;
+      backdrop-filter: blur(15px);
+    }
+    
+    thead tr {
+      background: rgba(0, 170, 255, 0.1);
+      border-bottom: 2px solid var(--neon-cyan);
+    }
+    
+    th {
+      color: var(--neon-cyan);
+      font-weight: 700;
+      padding: 15px 12px;
+      text-align: left;
+      font-family: var(--font-display);
+      letter-spacing: 1px;
+      text-shadow: 0 0 3px var(--neon-cyan), 0 0 1px rgba(0, 0, 0, 0.3);
+    }
+    
+    td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(0, 170, 255, 0.2);
+      transition: all var(--transition-fast);
+      text-shadow: 0 0 1px rgba(0, 0, 0, 0.3);
+    }
+    
+    tr:hover td {
+      background: rgba(0, 255, 255, 0.1);
+    }
+    
+    /* 按钮样式 */
+    button {
+      background: linear-gradient(45deg, var(--neon-blue), var(--neon-cyan));
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(0, 170, 255, 0.3);
+      transition: all var(--transition-medium);
+      letter-spacing: 1px;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 8px rgba(0, 255, 255, 0.4);
+    }
+    
+    /* 响应式设计 */
+    @media (max-width: 1200px) {
+      .sidebar, .right-panel { 
+        width: 200px; 
+        min-width: 150px; 
+      }
+      .dashboard-card { 
+        min-width: 160px; 
+        max-width: 220px; 
+      }
+    }
+    
+    @media (max-width: 900px) {
+      .sidebar, .right-panel { display: none; }
+      .container { flex-direction: column; }
+      .main { width: 100vw; }
+      .main-content { padding: 15px 20px; }
+      .bottom-panel { padding: 0 20px; }
+    }
+    
+    @media (max-width: 600px) {
+      .nav { 
+        flex-direction: column; 
+        height: auto; 
+        padding: 10px 15px; 
+      }
+      .nav .menu { gap: 15px; }
+      .main-content { 
+        padding: 10px 15px; 
+        max-height: calc(100vh - 180px);
+      }
+      .dashboard { gap: 15px; }
+      .dashboard-card { 
+        min-width: 140px; 
+        max-width: 180px; 
+        padding: 15px 12px; 
+      }
+      .overview-map { height: 160px; }
+      .bottom-panel { 
+        flex-direction: column; 
+        min-height: 100px; 
+        gap: 10px; 
+      }
+      /* 数据分析页面响应式优化 */
+      .panel > div > div {
+        flex: 1 1 100% !important;
+        min-width: 100% !important;
+      }
+    }
+    
+    /* 滚动条样式 */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: var(--bg-tertiary);
+      border-radius: 4px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--neon-cyan), var(--neon-blue));
+      border-radius: 4px;
+      box-shadow: var(--glow-secondary);
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, var(--neon-blue), var(--neon-cyan));
+    }
+    
+    /* 选择文本样式 */
+    ::selection {
+      background: rgba(0, 255, 255, 0.3);
+      color: var(--neon-cyan);
+    }
+    
+    /* 焦点样式 */
+    *:focus {
+      outline: 2px solid var(--neon-cyan);
+      outline-offset: 2px;
+    }
+    .global-status-group {
+      position: relative;
+      display: inline-block;
+    }
+    .global-status-btn {
+      background: rgba(20, 40, 70, 0.95);
+      border-radius: 20px;
+      padding: 6px 22px;
+      box-shadow: 0 0 8px 2px #00eaff55;
+      font-size: 1.05rem;
+      color: #eaf6ff;
+      font-family: 'Orbitron', 'Rajdhani', 'Microsoft YaHei', Arial, sans-serif;
+      border: none;
+      cursor: pointer;
+      transition: box-shadow 0.2s;
+      outline: none;
+      margin-left: 8px;
+    }
+    .global-status-btn:hover {
+      box-shadow: 0 0 12px 4px #00eaff;
+    }
+    .global-status-popup {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 120%;
+      min-width: 260px;
+      background: var(--bg-glass);
+      border-radius: 16px;
+      box-shadow: 0 0 15px 4px #00eaff55, 0 0 4px #00eaff99;
+      border: 1.5px solid var(--neon-cyan);
+      padding: 18px 22px 12px 22px;
+      z-index: 9999;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      color: #ffffff;
+      backdrop-filter: blur(18px);
+      animation: fadeIn 0.25s;
+    }
+    .global-status-popup.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .global-status-popup .status-item {
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: flex-start;
+      align-items: flex-end;
+    }
+    .global-status-popup .status-item:last-child {
+      margin-bottom: 0;
+    }
+    .global-status-popup .lang-btn {
+      background: linear-gradient(45deg, var(--neon-blue), var(--neon-cyan));
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 2px 10px;
+      min-width: unset;
+      min-height: unset;
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-right: 6px;
+      box-shadow: 0 0 4px rgba(0, 170, 255, 0.3);
+      transition: all var(--transition-medium);
+      display: inline-block;
+      line-height: 1.2;
+    }
+    /* 让语言切换按钮左右排列 */
+    .global-status-popup .status-item {
+      flex-wrap: wrap;
+    }
+    .global-status-popup .status-item span[style*="neon-purple"] ~ .lang-btn {
+      display: inline-block;
+      margin-top: 0 !important;
+    }
+    .global-status-popup .logout-btn {
+      background: linear-gradient(45deg, var(--danger), #ff6666);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 18px;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(255, 59, 59, 0.4);
+      transition: all var(--transition-medium);
+    }
+    .global-status-popup .logout-btn:hover {
+      box-shadow: 0 0 12px rgba(255, 59, 59, 0.6);
+    }
+    .global-status-popup .notify-icon, .global-status-popup .msg-icon {
+      display: inline-block;
+      margin-right: 2px;
+      vertical-align: middle;
+    }
+    .notify-detail-btn {
+      background: linear-gradient(45deg, var(--neon-blue), var(--neon-cyan));
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 1px 12px;
+      min-width: 40px;
+      min-height: 22px;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-left: 8px;
+      box-shadow: 0 0 4px rgba(0, 170, 255, 0.3);
+      transition: all var(--transition-medium);
+      display: inline-block;
+      line-height: 1.2;
+      align-self: flex-end;
+    }
+    .notify-detail-btn:hover {
+      box-shadow: 0 0 6px rgba(0, 255, 255, 0.4);
+    }
+    .status-item-center {
+      width: 100%;
+      display: flex !important;
+      justify-content: center !important;
+      align-items: center !important;
+      margin-bottom: 12px;
+    }
+    
+    /* 模态框样式 */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px);
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .modal-overlay.active {
+      display: flex;
+    }
+    
+    .modal {
+      background: var(--bg-glass);
+      border-radius: 20px;
+      box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+      border: 2px solid var(--neon-cyan);
+      padding: 30px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      backdrop-filter: blur(20px);
+      animation: modalSlideIn 0.3s ease;
+    }
+    
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-50px) scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid rgba(0, 170, 255, 0.3);
+    }
+    
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 5px var(--neon-cyan), 0 0 2px rgba(0, 0, 0, 0.3);
+      letter-spacing: 2px;
+    }
+    
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--neon-cyan);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 5px;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition-medium);
+    }
+    
+    .modal-close:hover {
+      background: rgba(0, 255, 255, 0.1);
+      box-shadow: 0 0 6px rgba(0, 170, 255, 0.3);
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--neon-blue);
+      letter-spacing: 1px;
+    }
+    
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--bg-glass);
+      border: 1px solid rgba(0, 170, 255, 0.3);
+      border-radius: 10px;
+      color: #ffffff;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      transition: all var(--transition-medium);
+      backdrop-filter: blur(10px);
+    }
+    
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--neon-cyan);
+      box-shadow: var(--glow-secondary);
+    }
+    
+    .form-textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+    
+    .form-row {
+      display: flex;
+      gap: 15px;
+    }
+    
+    .form-row .form-group {
+      flex: 1;
+    }
+    
+    .form-actions {
+      display: flex;
+      gap: 15px;
+      justify-content: flex-end;
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 2px solid rgba(0, 170, 255, 0.3);
+    }
+    
+    .btn-secondary {
+      background: linear-gradient(45deg, #666, #888);
+      box-shadow: 0 0 15px rgba(102, 102, 102, 0.5);
+    }
+    
+    .btn-secondary:hover {
+      box-shadow: 0 0 20px rgba(102, 102, 102, 0.8);
+    }
+    
+    .task-actions {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      min-width: unset;
+    }
+    
+    .btn-edit {
+      background: linear-gradient(45deg, var(--neon-blue), var(--neon-cyan));
+    }
+    
+    .btn-delete {
+      background: linear-gradient(45deg, var(--danger), #ff6666);
+      box-shadow: 0 0 6px rgba(255, 59, 59, 0.4);
+    }
+    
+    .btn-delete:hover {
+      box-shadow: 0 0 10px rgba(255, 59, 59, 0.6);
+    }
+    
+    /* 机器人详情模态框按钮样式 */
+    .robot-detail-btn {
+      background: linear-gradient(45deg, var(--neon-blue), var(--neon-cyan));
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(0, 170, 255, 0.3);
+      transition: all var(--transition-medium);
+      letter-spacing: 1px;
+    }
+    
+    .robot-detail-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 8px rgba(0, 255, 255, 0.4);
+    }
+    
+    @keyframes logo-outer-pulse {
+      0% {
+        box-shadow: 0 0 8px #00eaff99, 0 0 24px 4px #00eaff44;
+        border-color: #00eaff;
+      }
+      60% {
+        box-shadow: 0 0 18px 4px #00eaffcc, 0 0 32px 8px #00eaff77;
+        border-color: #00ffff;
+      }
+      100% {
+        box-shadow: 0 0 28px 8px #00eaffcc, 0 0 48px 16px #00eaff99;
+        border-color: #00ffff;
+      }
+    }
+    @keyframes logo-outer-rotate {
+      0% { transform: rotate(0deg);}
+      100% { transform: rotate(360deg);}
+    }
+    
+    @keyframes logo-inner-breath {
+      0% {
+        box-shadow: 0 0 18px 6px #00eaffcc, 0 0 8px #00eaff99;
+        background: #00eaff;
+        transform: scale(1);
+      }
+      60% {
+        box-shadow: 0 0 32px 12px #00ffffcc, 0 0 16px #00eaff99;
+        background: #00ffff;
+        transform: scale(1.08);
+      }
+      100% {
+        box-shadow: 0 0 48px 20px #00ffffcc, 0 0 24px #00eaff99;
+        background: #00eaff;
+        transform: scale(1.15);
+      }
+    }
+    
+    /* 赛博朋克风格加载动画 */
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #000, #0a0f1c, #1a1f2e);
+      z-index: 999999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    
+    .loading-overlay.hidden {
+      animation: fadeOut 1s ease-out forwards;
+    }
+    
+    @keyframes fadeOut {
+      0% { opacity: 1; }
+      100% { opacity: 0; visibility: hidden; }
+    }
+    
+    /* 数字雨背景 */
+    .digital-rain {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 1;
+    }
+    
+    .rain-column {
+      position: absolute;
+      top: -100%;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 14px;
+      white-space: pre;
+      animation: rainDrop 3s linear infinite;
+      opacity: 0.8;
+      text-shadow: 0 0 3px currentColor;
+      writing-mode: vertical-lr;
+      text-orientation: upright;
+    }
+    
+    .rain-column.bright {
+      color: #ffffff;
+      text-shadow: 0 0 5px #00ff41, 0 0 10px #00ff41;
+    }
+    
+    .rain-column.medium {
+      color: #00ff41;
+      text-shadow: 0 0 3px #00ff41;
+    }
+    
+    .rain-column.dim {
+      color: #008f11;
+      text-shadow: 0 0 2px #008f11;
+    }
+    
+    @keyframes rainDrop {
+      0% { transform: translateY(-100vh); opacity: 0; }
+      5% { opacity: 0.8; }
+      95% { opacity: 0.8; }
+      100% { transform: translateY(100vh); opacity: 0; }
+    }
+    
+    /* 扫描线效果 */
+    .scan-lines {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        transparent 50%,
+        rgba(0, 255, 255, 0.03) 50%,
+        rgba(0, 255, 255, 0.03) 51%,
+        transparent 51%
+      );
+      background-size: 100% 4px;
+      animation: scanLines 0.1s linear infinite;
+      z-index: 3;
+      pointer-events: none;
+    }
+    
+    @keyframes scanLines {
+      0% { background-position: 0 0; }
+      100% { background-position: 0 4px; }
+    }
+    
+    /* 主加载容器 */
+    .loading-container {
+      position: relative;
+      z-index: 4;
+      text-align: center;
+      max-width: 800px;
+      padding: 0 20px;
+    }
+    
+    /* 圆形雷达扫描 */
+    .radar-container {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      margin: 0 auto 40px;
+      border-radius: 50%;
+      border: 2px solid #00ffff;
+      background: radial-gradient(circle, rgba(0, 255, 255, 0.1) 0%, transparent 70%);
+      box-shadow: 0 0 20px #00ffff, inset 0 0 20px rgba(0, 255, 255, 0.1);
+      animation: radarPulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes radarPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 20px #00ffff, inset 0 0 20px rgba(0, 255, 255, 0.1); }
+      50% { transform: scale(1.05); box-shadow: 0 0 40px #00ffff, inset 0 0 30px rgba(0, 255, 255, 0.2); }
+    }
+    
+    .radar-sweep {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 2px;
+      height: 90px;
+      background: linear-gradient(to bottom, #00ffff, transparent);
+      transform-origin: bottom center;
+      transform: translateX(-50%) translateY(-90px);
+      animation: radarSweep 2s linear infinite;
+    }
+    
+    @keyframes radarSweep {
+      0% { transform: translateX(-50%) translateY(-90px) rotate(0deg); }
+      100% { transform: translateX(-50%) translateY(-90px) rotate(360deg); }
+    }
+    
+    .radar-dots {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 4px;
+      height: 4px;
+      background: #00ff41;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      animation: radarDot 2s ease-in-out infinite;
+    }
+    
+    .radar-dots:nth-child(3) { top: 30%; left: 70%; animation-delay: 0.3s; }
+    .radar-dots:nth-child(4) { top: 70%; left: 30%; animation-delay: 0.6s; }
+    .radar-dots:nth-child(5) { top: 60%; left: 80%; animation-delay: 0.9s; }
+    
+    @keyframes radarDot {
+      0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); }
+      50% { opacity: 1; transform: translate(-50%, -50%) scale(1.5); }
+    }
+    
+    /* 系统启动文字 */
+    .system-text {
+      font-family: 'Orbitron', monospace;
+      color: #00ffff;
+      font-size: 1.2rem;
+      font-weight: 600;
+      text-shadow: 0 0 10px #00ffff;
+      margin-bottom: 30px;
+      opacity: 0;
+      animation: textFadeIn 0.5s ease-in-out forwards;
+    }
+    
+    .system-text.delayed-1 { animation-delay: 0.5s; }
+    .system-text.delayed-2 { animation-delay: 1s; }
+    .system-text.delayed-3 { animation-delay: 1.5s; }
+    .system-text.delayed-4 { animation-delay: 2s; }
+    
+    @keyframes textFadeIn {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* 进度条 */
+    .progress-container {
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto 20px;
+      height: 4px;
+      background: rgba(0, 255, 255, 0.2);
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #00ffff, #00ff41);
+      border-radius: 2px;
+      width: 0%;
+      animation: progressLoad 3s ease-in-out forwards;
+      box-shadow: 0 0 10px #00ffff;
+    }
+    
+    @keyframes progressLoad {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+    
+    .progress-text {
+      font-family: 'Orbitron', monospace;
+      color: #00ffff;
+      font-size: 0.9rem;
+      margin-top: 10px;
+      opacity: 0;
+      animation: textFadeIn 0.5s ease-in-out 2s forwards;
+    }
+    
+    /* 电路板纹理 */
+    .circuit-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(90deg, rgba(0, 255, 255, 0.1) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(0, 255, 255, 0.1) 1px, transparent 1px);
+      background-size: 20px 20px;
+      opacity: 0.3;
+      animation: circuitFlow 10s linear infinite;
+      z-index: 2;
+    }
+    
+    @keyframes circuitFlow {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(20px, 20px); }
+    }
+    
+    /* 霓虹灯光效果 */
+    .neon-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(0, 255, 255, 0.1) 0%,
+        rgba(0, 255, 255, 0.05) 30%,
+        transparent 70%
+      );
+      transform: translate(-50%, -50%);
+      animation: neonGlow 3s ease-in-out infinite alternate;
+      z-index: 1;
+    }
+    
+    @keyframes neonGlow {
+      0% { 
+        box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        transform: translate(-50%, -50%) scale(1);
+      }
+      100% { 
+        box-shadow: 0 0 40px rgba(0, 255, 255, 0.5);
+        transform: translate(-50%, -50%) scale(1.1);
+      }
+    }
+    
+    /* 数据流动效果 */
+    .data-stream {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+    
+    .data-particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: #00ff41;
+      border-radius: 50%;
+      animation: dataFlow 4s linear infinite;
+      opacity: 0.8;
+    }
+    
+    @keyframes dataFlow {
+      0% { 
+        transform: translate(0, 0) scale(0);
+        opacity: 0;
+      }
+      10% { 
+        opacity: 0.8;
+        transform: scale(1);
+      }
+      90% { 
+        opacity: 0.8;
+        transform: scale(1);
+      }
+      100% { 
+        transform: translate(100vw, 100vh) scale(0);
+        opacity: 0;
+      }
+    }
+    
+    @keyframes dataFlowDiagonal {
+      0% { 
+        transform: translate(0, 0) scale(0);
+        opacity: 0;
+      }
+      10% { 
+        opacity: 0.8;
+        transform: scale(1);
+      }
+      90% { 
+        opacity: 0.8;
+        transform: scale(1);
+      }
+      100% { 
+        transform: translate(-100vw, 100vh) scale(0);
+        opacity: 0;
+      }
+    }
+    
+    @keyframes dataFlowVertical {
+      0% { 
+        transform: translate(0, 0) scale(0);
+        opacity: 0;
+      }
+      10% { 
+        opacity: 0.8;
+        transform: scale(1);
+      }
+      90% { 
+        opacity: 0.8;
+        transform: scale(1);
+      }
+      100% { 
+        transform: translate(0, 100vh) scale(0);
+        opacity: 0;
+      }
+    }
+
+    /* 启动完成效果 */
+    .startup-complete {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Orbitron', monospace;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #00ff41;
+      text-shadow: 0 0 20px #00ff41;
+      opacity: 0;
+      animation: startupComplete 1s ease-in-out 3.5s forwards;
+      z-index: 5;
+    }
+    
+    @keyframes startupComplete {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+      50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+    }
+    
+    /* 控制模块样式 */
+    .control-modal {
+      background: var(--bg-glass);
+      border-radius: 20px;
+      box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+      border: 2px solid var(--neon-cyan);
+      padding: 30px;
+      max-width: 700px;
+      width: 95%;
+      max-height: 85vh;
+      overflow-y: auto;
+      position: relative;
+      backdrop-filter: blur(20px);
+      animation: modalSlideIn 0.3s ease;
+    }
+    
+    /* 摇杆控制样式 */
+    .joystick-container {
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(0, 255, 255, 0.2) 0%, rgba(0, 255, 255, 0.1) 50%, transparent 100%);
+      border: 3px solid var(--neon-cyan);
+      border-radius: 50%;
+      position: relative;
+      margin: 20px auto;
+      cursor: crosshair;
+      box-shadow: 0 0 15px rgba(0, 255, 255, 0.3), inset 0 0 20px rgba(0, 255, 255, 0.1);
+    }
+    
+    .joystick-knob {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(45deg, var(--neon-cyan), var(--neon-blue));
+      border-radius: 50%;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      cursor: grab;
+      box-shadow: 0 0 10px var(--neon-cyan);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      transition: all 0.1s ease;
+    }
+    
+    .joystick-knob:active {
+      cursor: grabbing;
+      box-shadow: 0 0 15px var(--neon-cyan);
+    }
+    
+    .direction-display {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+    }
+    
+    .direction-value {
+      background: var(--bg-glass);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 170, 255, 0.3);
+      min-width: 80px;
+      text-align: center;
+    }
+    
+    /* 速度控制样式 */
+    .speed-control {
+      margin: 20px 0;
+    }
+    
+    .speed-slider {
+      width: 100%;
+      height: 8px;
+      background: linear-gradient(90deg, #666, var(--neon-cyan));
+      border-radius: 4px;
+      outline: none;
+      -webkit-appearance: none;
+      position: relative;
+      margin: 20px 0;
+    }
+    
+    .speed-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      background: var(--neon-cyan);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 8px var(--neon-cyan);
+    }
+    
+    .speed-display {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 10px 0;
+      font-family: var(--font-display);
+    }
+    
+    .speed-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 6px var(--neon-cyan);
+    }
+    
+    /* 云台控制样式 */
+    .gimbal-control {
+      display: grid;
+      grid-template-columns: 1fr 100px 1fr;
+      grid-template-rows: 80px 80px 80px;
+      gap: 10px;
+      margin: 20px 0;
+      max-width: 300px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    
+    .gimbal-btn {
+      background: linear-gradient(45deg, var(--neon-blue), var(--neon-cyan));
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-family: var(--font-display);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      box-shadow: 0 0 6px rgba(0, 170, 255, 0.3);
+    }
+    
+    .gimbal-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 10px var(--neon-cyan);
+    }
+    
+    .gimbal-btn:active {
+      transform: translateY(0);
+    }
+    
+    .gimbal-btn.up { grid-column: 2; grid-row: 1; }
+    .gimbal-btn.left { grid-column: 1; grid-row: 2; }
+    .gimbal-btn.center { grid-column: 2; grid-row: 2; background: linear-gradient(45deg, var(--neon-purple), var(--neon-pink)); }
+    .gimbal-btn.right { grid-column: 3; grid-row: 2; }
+    .gimbal-btn.down { grid-column: 2; grid-row: 3; }
+    
+    /* 任务控制样式 */
+    .task-control-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin: 20px 0;
+    }
+    
+    .task-card {
+      background: var(--bg-glass);
+      border: 1px solid rgba(0, 170, 255, 0.3);
+      border-radius: 12px;
+      padding: 15px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .task-card:hover {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 8px rgba(0, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+    
+    .task-card.active {
+      border-color: var(--neon-green);
+      box-shadow: 0 0 8px rgba(0, 255, 153, 0.3);
+    }
+    
+    .task-card-title {
+      font-family: var(--font-display);
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--neon-cyan);
+    }
+    
+    .task-card-desc {
+      font-size: 0.9rem;
+      color: var(--neon-blue);
+      margin-bottom: 10px;
+    }
+    
+    .task-card-status {
+      font-size: 0.85rem;
+      color: var(--neon-green);
+    }
+    
+    /* 路径规划样式 */
+    .path-planning-map {
+      width: 100%;
+      height: 300px;
+      background: linear-gradient(45deg, var(--bg-tertiary), var(--bg-secondary));
+      border: 1px solid rgba(0, 170, 255, 0.3);
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      margin: 20px 0;
+    }
+    
+    .path-planning-map::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: 
+        linear-gradient(rgba(0, 170, 255, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 170, 255, 0.1) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    
+    .path-point {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: var(--neon-green);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--neon-green);
+      cursor: pointer;
+      z-index: 2;
+    }
+    
+    .path-line {
+      position: absolute;
+      height: 2px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));
+      box-shadow: 0 0 4px var(--neon-cyan);
+      z-index: 1;
+    }
+    
+    /* 灯光控制样式 */
+    .light-control-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin: 20px 0;
+    }
+    
+    .light-control-item {
+      background: var(--bg-glass);
+      border: 1px solid rgba(0, 170, 255, 0.3);
+      border-radius: 12px;
+      padding: 15px;
+      text-align: center;
+    }
+    
+    .light-toggle {
+      position: relative;
+      display: inline-block;
+      width: 60px;
+      height: 30px;
+      margin: 10px 0;
+    }
+    
+    .light-toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    
+    .light-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #666;
+      transition: 0.3s;
+      border-radius: 30px;
+      border: 1px solid rgba(0, 170, 255, 0.3);
+    }
+    
+    .light-slider:before {
+      position: absolute;
+      content: "";
+      height: 22px;
+      width: 22px;
+      left: 4px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.3s;
+      border-radius: 50%;
+    }
+    
+    input:checked + .light-slider {
+      background: linear-gradient(45deg, var(--neon-cyan), var(--neon-green));
+      box-shadow: 0 0 8px var(--neon-cyan);
+    }
+    
+    input:checked + .light-slider:before {
+      transform: translateX(30px);
+    }
+    
+    /* 功能按钮网格 */
+    .function-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin: 20px 0;
+    }
+    
+    .function-btn {
+      background: linear-gradient(45deg, var(--neon-blue), var(--neon-cyan));
+      border: none;
+      border-radius: 12px;
+      padding: 20px 15px;
+      color: #fff;
+      font-family: var(--font-display);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+      min-height: 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .function-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 12px var(--neon-cyan);
+    }
+    
+    .function-btn.active {
+      background: linear-gradient(45deg, var(--neon-green), var(--neon-cyan));
+      box-shadow: 0 0 10px var(--neon-green);
+    }
+    
+    .function-icon {
+      font-size: 1.5rem;
+      margin-bottom: 5px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 赛博朋克风格加载动画 -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <!-- 数字雨背景 -->
+    <div class="digital-rain" id="digitalRain"></div>
+    
+    <!-- 电路板纹理 -->
+    <div class="circuit-bg"></div>
+    
+    <!-- 数据流动效果 -->
+    <div class="data-stream" id="dataStream"></div>
+    
+    <!-- 扫描线效果 -->
+    <div class="scan-lines"></div>
+    
+    <!-- 霓虹灯光效果 -->
+    <div class="neon-glow"></div>
+    
+    <!-- 主加载容器 -->
+    <div class="loading-container">
+      <!-- 圆形雷达扫描 -->
+      <div class="radar-container">
+        <div class="radar-sweep"></div>
+        <div class="radar-dots"></div>
+        <div class="radar-dots"></div>
+        <div class="radar-dots"></div>
+        <div class="radar-dots"></div>
+      </div>
+      
+      <!-- 系统启动文字 -->
+      <div class="system-text">系统初始化中...</div>
+      <div class="system-text delayed-1">连接机器人网络...</div>
+      <div class="system-text delayed-2">加载监控模块...</div>
+      <div class="system-text delayed-3">启动实时数据流...</div>
+      <div class="system-text delayed-4">准备就绪</div>
+      
+      <!-- 进度条 -->
+      <div class="progress-container">
+        <div class="progress-bar"></div>
+      </div>
+      <div class="progress-text">智能巡检机器人监控平台</div>
+    </div>
+    
+    <!-- 启动完成效果 -->
+    <div class="startup-complete">SYSTEM ONLINE</div>
+  </div>
+
+  <div class="nav">
+    <div class="logo-group">
+      <span class="logo-circles">
+        <span class="circle outer"></span>
+        <span class="circle inner"></span>
+      </span>
+      <span class="logo-text">智能巡检机器人监控平台</span>
+    </div>
+    <div class="menu">
+      <button class="active" onclick="switchPage('overview', this)">概览</button>
+      <button onclick="switchPage('monitor', this)">实时监控</button>
+      <button onclick="switchPage('tasks', this)">任务中心</button>
+      <button onclick="switchPage('devices', this)">设备管理</button>
+      <button onclick="switchPage('alerts', this)">告警中心</button>
+      <button onclick="switchPage('analysis', this)">数据分析</button>
+      <button onclick="switchPage('settings', this)">系统设置</button>
+    </div>
+    <div class="status">
+      <span><span class="dot"></span>在线</span>
+      <span>CPU: 42%</span>
+      <span>内存: 1.8GB</span>
+      <div class="global-status-group">
+        <button class="global-status-btn" onclick="toggleGlobalStatusPopup(event)">全局状态</button>
+        <div class="global-status-popup" id="globalStatusPopup">
+          <div class="status-item"><span style="color:var(--neon-cyan);font-weight:600;">WLAN连接：</span><span id="netStatus">GUEST</span></div>
+          <div class="status-item"><span style="color:var(--neon-blue);font-weight:600;">服务器状态：</span><span id="serverStatus">在线</span></div>
+          <div class="status-item"><span style="color:var(--neon-green);font-weight:600;">当前用户：</span><span id="currentUser">admin</span></div>
+          <div class="status-item"><span style="color:var(--neon-orange);font-weight:600;">通知中心：</span>
+            <span class="notify-icon" title="有2条告警"><svg width="20" height="20" viewBox="0 0 20 20" style="vertical-align:middle;"><circle cx="10" cy="10" r="8" fill="none" stroke="#ff0080" stroke-width="2"/><circle cx="10" cy="10" r="4" fill="#ff0080"/></svg></span>
+            <span class="msg-icon" title="有1条消息"><svg width="20" height="20" viewBox="0 0 20 20" style="vertical-align:middle;"><rect x="3" y="5" width="14" height="10" rx="3" fill="none" stroke="#00eaff" stroke-width="2"/><rect x="7" y="9" width="6" height="2" rx="1" fill="#00eaff"/></svg></span>
+            <span style="flex:1 1 100%;"></span>
+          </div>
+          <div class="status-item"><span style="color:var(--neon-purple);font-weight:600;">语言切换：</span>
+            <div style="display:flex;flex-direction:row;gap:6px;align-items:center;">
+              <button class="lang-btn" onclick="switchLang('zh')">中文</button>
+              <button class="lang-btn" onclick="switchLang('en')">英文</button>
+            </div>
+          </div>
+          <div class="status-item">
+          </div>
+          <div class="status-item status-item-center">
+            <button class="logout-btn" onclick="logout()">退出登录</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="sidebar">
+      <h3>机器人列表</h3>
+      <div class="robot-list" id="robotList"></div>
+      <h3 style="margin-top:18px;">详细信息</h3>
+      <div class="robot-detail" id="robotDetail"></div>
+    </div>
+    <div class="main">
+      <div class="main-content" id="mainContent">
+        <!-- 页面内容区域 -->
+      </div>
+    </div>
+    <div class="right-panel">
+      <h3>实时日志</h3>
+      <div class="log-list" id="logList"></div>
+      <h3 style="margin-top:20px;">语音对话</h3>
+      <div class="voice-chat-container" style="background:var(--bg-glass);border-radius:12px;padding:12px 15px;border:1px solid rgba(0,170,255,0.3);box-shadow:0 0 6px rgba(0,170,255,0.2);backdrop-filter:blur(15px);margin-bottom:15px;">
+        <div class="voice-input-area" style="display:flex;gap:10px;align-items:center;margin-bottom:12px;">
+          <button id="voiceBtn" onclick="toggleVoiceInput()" style="background:linear-gradient(45deg,var(--neon-green),var(--neon-cyan));padding:8px 12px;border-radius:8px;font-size:0.85rem;min-width:60px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" style="margin-right:4px;vertical-align:middle;">
+              <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" fill="currentColor"/>
+              <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" fill="currentColor"/>
+            </svg>
+            语音
+          </button>
+          <input type="text" id="textInput" placeholder="输入文字或点击语音按钮..." style="flex:1;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:8px;padding:8px 12px;color:#ffffff;font-family:var(--font-body);font-size:0.9rem;">
+          <button onclick="sendMessage()" style="background:linear-gradient(45deg,var(--neon-blue),var(--neon-cyan));padding:8px 12px;border-radius:8px;font-size:0.85rem;">发送</button>
+        </div>
+        <div class="voice-status" id="voiceStatus" style="display:none;color:var(--neon-green);font-size:0.85rem;margin-bottom:8px;text-align:center;">
+          <span style="display:inline-block;width:8px;height:8px;background:var(--neon-green);border-radius:50%;margin-right:6px;animation:pulse 1s ease-in-out infinite alternate;"></span>
+          正在录音...
+        </div>
+      </div>
+      <div class="chat-history" style="background:var(--bg-glass);border-radius:12px;padding:12px 15px;border:1px solid rgba(0,170,255,0.3);box-shadow:0 0 6px rgba(0,170,255,0.2);backdrop-filter:blur(15px);max-height:200px;overflow-y:auto;">
+        <div style="font-family:var(--font-display);font-size:0.9rem;font-weight:600;color:var(--neon-blue);margin-bottom:10px;">对话记录</div>
+        <div id="chatMessages" style="font-size:0.85rem;color:var(--neon-blue);">
+          <div style="margin-bottom:8px;padding:6px 10px;background:rgba(0,170,255,0.1);border-radius:8px;border-left:3px solid var(--neon-cyan);">
+            <span style="color:var(--neon-cyan);font-weight:600;">[用户]</span> 机器人A当前状态如何？
+          </div>
+          <div style="margin-bottom:8px;padding:6px 10px;background:rgba(0,255,153,0.1);border-radius:8px;border-left:3px solid var(--neon-green);">
+            <span style="color:var(--neon-green);font-weight:600;">[系统]</span> 机器人A运行正常，电量87%，正在执行巡检任务
+          </div>
+          <div style="margin-bottom:8px;padding:6px 10px;background:rgba(0,170,255,0.1);border-radius:8px;border-left:3px solid var(--neon-cyan);">
+            <span style="color:var(--neon-cyan);font-weight:600;">[用户]</span> 切换到手动模式
+          </div>
+          <div style="margin-bottom:8px;padding:6px 10px;background:rgba(0,255,153,0.1);border-radius:8px;border-left:3px solid var(--neon-green);">
+            <span style="color:var(--neon-green);font-weight:600;">[系统]</span> 已切换到手动遥控模式
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-panel">
+    <div class="controls" id="controlModeContainer">
+      <div style="position:relative;display:inline-block;">
+        <button id="modeSwitchBtn" onclick="toggleModeMenu()">模式切换</button>
+        <div id="modeMenu" style="display:none;position:absolute;bottom:110%;left:0;min-width:120px;background:var(--bg-glass);border-radius:10px;box-shadow:0 0 10px #00eaff55;border:1.5px solid var(--neon-cyan);z-index:1000;">
+          <button style="width:100%;border-radius:10px 10px 0 0;" onclick="setControlMode('auto')">自动模式</button>
+          <button style="width:100%;border-radius:0 0 10px 10px;" onclick="setControlMode('manual')">手动遥控</button>
+        </div>
+      </div>
+      <div id="autoModePanel" style="display:inline-flex;gap:10px;margin-left:18px;align-items:center;">
+        <button onclick="showTaskControl()">任务控制</button>
+        <button onclick="showTargetSetting()">目标点设置</button>
+        <button onclick="showPathPlanning()">路径规划</button>
+      </div>
+      <div id="manualModePanel" style="display:none;gap:10px;margin-left:18px;align-items:center;">
+        <button onclick="showJoystick()">方向控制</button>
+        <button onclick="showSpeedControl()">速度调节</button>
+        <button onclick="showGimbalControl()">云台控制</button>
+        <button onclick="showLightControl()">灯光控制</button>
+        <button onclick="showFunctionButtons()">功能按钮</button>
+      </div>
+      <button>一键回家</button>
+      <button class="danger">急停</button>
+      <button>返回充电</button>
+    </div>
+    <div style="font-family:var(--font-display);font-size:1rem;color:var(--neon-blue);">控制状态：<span style="color:var(--neon-green);text-shadow:0 0 5px var(--neon-green),0 0 2px rgba(0,0,0,0.3);">正常</span></div>
+  </div>
+  
+  <!-- 任务创建/编辑模态框 -->
+  <div class="modal-overlay" id="taskModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">创建新任务</h2>
+        <button class="modal-close" onclick="closeTaskModal()">&times;</button>
+      </div>
+      <form id="taskForm" onsubmit="saveTask(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">任务名称</label>
+            <input type="text" class="form-input" id="taskName" required placeholder="请输入任务名称">
+          </div>
+          <div class="form-group">
+            <label class="form-label">任务类型</label>
+            <select class="form-select" id="taskType" required>
+              <option value="">请选择任务类型</option>
+              <option value="巡检">巡检任务</option>
+              <option value="安防">安防任务</option>
+              <option value="点检">设备点检</option>
+              <option value="清洁">清洁任务</option>
+              <option value="运输">运输任务</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">优先级</label>
+            <select class="form-select" id="taskPriority" required>
+              <option value="">请选择优先级</option>
+              <option value="高">高</option>
+              <option value="中">中</option>
+              <option value="低">低</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">执行机器人</label>
+            <select class="form-select" id="taskRobot" required>
+              <option value="">请选择机器人</option>
+              <option value="机器人A">机器人A</option>
+              <option value="机器人B">机器人B</option>
+              <option value="机器人C">机器人C</option>
+              <option value="机器人D">机器人D</option>
+              <option value="机器人E">机器人E</option>
+              <option value="机器人F">机器人F</option>
+              <option value="机器人G">机器人G</option>
+              <option value="机器人H">机器人H</option>
+              <option value="机器人I">机器人I</option>
+              <option value="机器人J">机器人J</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">开始时间</label>
+            <input type="datetime-local" class="form-input" id="taskStartTime" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">结束时间</label>
+            <input type="datetime-local" class="form-input" id="taskEndTime" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">巡检区域</label>
+          <select class="form-select" id="taskArea" required>
+            <option value="">请选择巡检区域</option>
+            <option value="A区-北门">A区-北门</option>
+            <option value="B区-主楼">B区-主楼</option>
+            <option value="C区-停车场">C区-停车场</option>
+            <option value="D区-仓库">D区-仓库</option>
+            <option value="E区-南门">E区-南门</option>
+            <option value="F区-实验楼">F区-实验楼</option>
+            <option value="G区-天台">G区-天台</option>
+            <option value="H区-机房">H区-机房</option>
+            <option value="I区-大厅">I区-大厅</option>
+            <option value="J区-停车场">J区-停车场</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">任务描述</label>
+          <textarea class="form-textarea" id="taskDescription" placeholder="请输入任务详细描述" rows="4"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" onclick="closeTaskModal()">取消</button>
+          <button type="submit" id="saveTaskBtn">保存任务</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- 机器人详情模态框 -->
+  <div class="modal-overlay" id="robotDetailModal">
+    <div class="modal" style="max-width: 900px; max-height: 85vh;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="robotDetailTitle">机器人详情</h2>
+        <button class="modal-close" onclick="closeRobotDetailModal()">&times;</button>
+      </div>
+      <div id="robotDetailContent" style="overflow-y: auto; max-height: calc(85vh - 120px);">
+        <!-- 状态摘要 -->
+        <div class="panel" style="margin-bottom: 20px;">
+          <div style="font-family:var(--font-display);font-size:1.1rem;font-weight:600;margin-bottom:15px;color:var(--neon-cyan);text-shadow:0 0 5px var(--neon-cyan),0 0 2px rgba(0,0,0,0.3);">状态摘要</div>
+          <div style="display:flex;gap:20px;flex-wrap:wrap;">
+            <div style="flex:1 1 200px;min-width:180px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:12px;padding:15px;backdrop-filter:blur(15px);">
+              <div style="font-family:var(--font-display);font-size:0.9rem;font-weight:600;color:var(--neon-blue);margin-bottom:8px;">运行模式</div>
+              <div style="color:#ffffff;font-size:1rem;" id="robotMode">自动</div>
+            </div>
+            <div style="flex:1 1 200px;min-width:180px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:12px;padding:15px;backdrop-filter:blur(15px);">
+              <div style="font-family:var(--font-display);font-size:0.9rem;font-weight:600;color:var(--neon-blue);margin-bottom:8px;">当前速度</div>
+              <div style="color:#ffffff;font-size:1rem;" id="robotSpeed">1.2 m/s</div>
+            </div>
+            <div style="flex:1 1 200px;min-width:180px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:12px;padding:15px;backdrop-filter:blur(15px);">
+              <div style="font-family:var(--font-display);font-size:0.9rem;font-weight:600;color:var(--neon-blue);margin-bottom:8px;">电量</div>
+              <div style="color:#ffffff;font-size:1rem;" id="robotBattery">87%</div>
+              <div style="color:var(--neon-green);font-size:0.85rem;" id="robotBatteryTime">续航: 4.2小时</div>
+            </div>
+            <div style="flex:1 1 200px;min-width:180px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:12px;padding:15px;backdrop-filter:blur(15px);">
+              <div style="font-family:var(--font-display);font-size:0.9rem;font-weight:600;color:var(--neon-blue);margin-bottom:8px;">核心系统</div>
+              <div style="color:var(--neon-green);font-size:0.85rem;">导航: 正常</div>
+              <div style="color:var(--neon-green);font-size:0.85rem;">通信: 正常</div>
+              <div style="color:var(--neon-green);font-size:0.85rem;">主控: 正常</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 传感器数据 -->
+        <div class="panel" style="margin-bottom: 20px;">
+          <div style="font-family:var(--font-display);font-size:1.1rem;font-weight:600;margin-bottom:15px;color:var(--neon-cyan);text-shadow:0 0 5px var(--neon-cyan),0 0 2px rgba(0,0,0,0.3);">传感器数据</div>
+          <div style="display:flex;gap:20px;flex-wrap:wrap;">
+            <div style="flex:1 1 300px;min-width:280px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:12px;padding:15px;backdrop-filter:blur(15px);">
+              <div style="font-family:var(--font-display);font-size:0.9rem;font-weight:600;color:var(--neon-blue);margin-bottom:10px;">激光雷达点云图</div>
+              <div style="width:100%;height:150px;background:var(--bg-tertiary);border:1px solid rgba(0,170,255,0.3);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--neon-cyan);font-family:var(--font-display);font-size:0.9rem;position:relative;overflow:hidden;">
+                <div style="position:absolute;top:0;left:0;right:0;bottom:0;background-image:radial-gradient(circle at 50% 50%, rgba(0,255,255,0.1) 1px, transparent 1px);background-size:20px 20px;"></div>
+                <span style="position:relative;z-index:1;">点云数据可视化</span>
+              </div>
+            </div>
+            <div style="flex:1 1 250px;min-width:220px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:12px;padding:15px;backdrop-filter:blur(15px);">
+              <div style="font-family:var(--font-display);font-size:0.9rem;font-weight:600;color:var(--neon-blue);margin-bottom:10px;">雷达距离</div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-family:var(--font-body);font-size:0.85rem;">
+                <span style="color:var(--neon-green);">前:</span>
+                <span style="color:#ffffff;" id="radarFront">2.5m</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-family:var(--font-body);font-size:0.85rem;">
+                <span style="color:var(--neon-green);">后:</span>
+                <span style="color:#ffffff;" id="radarBack">1.8m</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-family:var(--font-body);font-size:0.85rem;">
+                <span style="color:var(--neon-green);">左:</span>
+                <span style="color:#ffffff;" id="radarLeft">0.9m</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-body);font-size:0.85rem;">
+                <span style="color:var(--neon-green);">右:</span>
+                <span style="color:#ffffff;" id="radarRight">1.2m</span>
+              </div>
+            </div>
+            <div style="flex:1 1 200px;min-width:180px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:12px;padding:15px;backdrop-filter:blur(15px);">
+              <div style="font-family:var(--font-display);font-size:0.9rem;font-weight:600;color:var(--neon-blue);margin-bottom:10px;">IMU数据</div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-family:var(--font-body);font-size:0.85rem;">
+                <span style="color:var(--neon-purple);">倾角X:</span>
+                <span style="color:#ffffff;" id="imuX">-0.5°</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-family:var(--font-body);font-size:0.85rem;">
+                <span style="color:var(--neon-purple);">倾角Y:</span>
+                <span style="color:#ffffff;" id="imuY">1.2°</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-body);font-size:0.85rem;">
+                <span style="color:var(--neon-purple);">倾角Z:</span>
+                <span style="color:#ffffff;" id="imuZ">0.8°</span>
+              </div>
+            </div>
+            <div style="flex:1 1 200px;min-width:180px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:12px;padding:15px;backdrop-filter:blur(15px);">
+              <div style="font-family:var(--font-display);font-size:0.9rem;font-weight:600;color:var(--neon-blue);margin-bottom:10px;">温湿度</div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-family:var(--font-body);font-size:0.85rem;">
+                <span style="color:var(--neon-orange);">环境温度:</span>
+                <span style="color:#ffffff;" id="envTemp">22.5°C</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-family:var(--font-body);font-size:0.85rem;">
+                <span style="color:var(--neon-orange);">环境湿度:</span>
+                <span style="color:#ffffff;" id="envHumidity">45%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-family:var(--font-body);font-size:0.85rem;">
+                <span style="color:var(--neon-orange);">核心温度:</span>
+                <span style="color:#ffffff;" id="coreTemp">38.2°C</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 设备健康 -->
+        <div class="panel" style="margin-bottom: 20px;">
+          <div style="font-family:var(--font-display);font-size:1.1rem;font-weight:600;margin-bottom:15px;color:var(--neon-cyan);text-shadow:0 0 5px var(--neon-cyan),0 0 2px rgba(0,0,0,0.3);">设备健康</div>
+          <div style="display:flex;gap:20px;flex-wrap:wrap;">
+            <div style="flex:1 1 300px;min-width:280px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:12px;padding:15px;backdrop-filter:blur(15px);">
+              <div style="font-family:var(--font-display);font-size:0.9rem;font-weight:600;color:var(--neon-blue);margin-bottom:10px;">关键部件状态</div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--neon-green);">电机:</span>
+                <span style="color:var(--neon-green);">正常</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--neon-green);">电池健康度:</span>
+                <span style="color:var(--neon-green);">92%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--neon-green);">计算单元负载:</span>
+                <span style="color:var(--neon-green);">45%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--neon-green);">存储空间:</span>
+                <span style="color:var(--neon-green);">67%</span>
+              </div>
+            </div>
+            <div style="flex:1 1 300px;min-width:280px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:12px;padding:15px;backdrop-filter:blur(15px);">
+              <div style="font-family:var(--font-display);font-size:0.9rem;font-weight:600;color:var(--neon-blue);margin-bottom:10px;">故障码</div>
+              <div id="faultCodes" style="color:var(--neon-green);font-family:var(--font-body);font-size:0.9rem;">无故障码</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 当前任务信息 -->
+        <div class="panel" style="margin-bottom: 20px;">
+          <div style="font-family:var(--font-display);font-size:1.1rem;font-weight:600;margin-bottom:15px;color:var(--neon-cyan);text-shadow:0 0 5px var(--neon-cyan),0 0 2px rgba(0,0,0,0.3);">当前任务信息</div>
+          <div style="display:flex;gap:20px;flex-wrap:wrap;">
+            <div style="flex:1 1 200px;min-width:180px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:12px;padding:15px;backdrop-filter:blur(15px);">
+              <div style="font-family:var(--font-display);font-size:0.9rem;font-weight:600;color:var(--neon-blue);margin-bottom:8px;">任务名称</div>
+              <div style="color:#ffffff;font-size:1rem;" id="currentTaskName">早班巡检</div>
+            </div>
+            <div style="flex:1 1 200px;min-width:180px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:12px;padding:15px;backdrop-filter:blur(15px);">
+              <div style="font-family:var(--font-display);font-size:0.9rem;font-weight:600;color:var(--neon-blue);margin-bottom:8px;">进度</div>
+              <div style="color:#ffffff;font-size:1rem;" id="currentTaskProgress">65%</div>
+            </div>
+            <div style="flex:1 1 200px;min-width:180px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:12px;padding:15px;backdrop-filter:blur(15px);">
+              <div style="font-family:var(--font-display);font-size:0.9rem;font-weight:600;color:var(--neon-blue);margin-bottom:8px;">下一目标点</div>
+              <div style="color:#ffffff;font-size:1rem;" id="nextTarget">巡检点4</div>
+            </div>
+            <div style="flex:1 1 200px;min-width:180px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:12px;padding:15px;backdrop-filter:blur(15px);">
+              <div style="font-family:var(--font-display);font-size:0.9rem;font-weight:600;color:var(--neon-blue);margin-bottom:8px;">预计完成时间</div>
+              <div style="color:#ffffff;font-size:1rem;" id="estimatedCompletion">11:30</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 实时日志流 -->
+        <div class="panel">
+          <div style="font-family:var(--font-display);font-size:1.1rem;font-weight:600;margin-bottom:15px;color:var(--neon-cyan);text-shadow:0 0 5px var(--neon-cyan),0 0 2px rgba(0,0,0,0.3);">实时日志流</div>
+          <div style="display:flex;gap:10px;margin-bottom:10px;">
+            <button class="btn-small" onclick="filterRobotLogs('all')" style="background:linear-gradient(45deg,var(--neon-cyan),var(--neon-blue));">全部</button>
+            <button class="btn-small" onclick="filterRobotLogs('info')" style="background:linear-gradient(45deg,var(--neon-green),var(--neon-cyan));">信息</button>
+            <button class="btn-small" onclick="filterRobotLogs('warn')" style="background:linear-gradient(45deg,var(--warn),var(--neon-orange));">警告</button>
+            <button class="btn-small" onclick="filterRobotLogs('error')" style="background:linear-gradient(45deg,var(--danger),#ff6666);">错误</button>
+          </div>
+          <div id="robotLogStream" style="max-height:200px;overflow-y:auto;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:8px;padding:10px;font-family:var(--font-body);font-size:0.85rem;color:var(--neon-blue);">
+            <!-- 日志内容将通过JavaScript动态生成 -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 方向控制模态框 -->
+  <div class="modal-overlay" id="joystickModal">
+    <div class="control-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">方向控制</h2>
+        <button class="modal-close" onclick="closeJoystickModal()">&times;</button>
+      </div>
+      <div class="joystick-container" id="joystickContainer">
+        <div class="joystick-knob" id="joystickKnob"></div>
+      </div>
+      <div class="direction-display">
+        <div class="direction-value">
+          <div style="color:var(--neon-blue);font-size:0.8rem;margin-bottom:4px;">X轴</div>
+          <div id="joystickX">0</div>
+        </div>
+        <div class="direction-value">
+          <div style="color:var(--neon-blue);font-size:0.8rem;margin-bottom:4px;">Y轴</div>
+          <div id="joystickY">0</div>
+        </div>
+        <div class="direction-value">
+          <div style="color:var(--neon-blue);font-size:0.8rem;margin-bottom:4px;">角度</div>
+          <div id="joystickAngle">0°</div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:20px;">
+        <button onclick="resetJoystick()" style="background:linear-gradient(45deg,var(--neon-purple),var(--neon-pink));">重置</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 速度调节模态框 -->
+  <div class="modal-overlay" id="speedModal">
+    <div class="control-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">速度调节</h2>
+        <button class="modal-close" onclick="closeSpeedModal()">&times;</button>
+      </div>
+      <div class="speed-control">
+        <div class="speed-display">
+          <span style="color:var(--neon-blue);">当前速度</span>
+          <span class="speed-value" id="speedValue">0.5</span>
+          <span style="color:var(--neon-blue);">m/s</span>
+        </div>
+        <input type="range" class="speed-slider" id="speedSlider" min="0" max="2" step="0.1" value="0.5">
+        <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--neon-blue);margin-top:8px;">
+          <span>0 m/s</span>
+          <span>1 m/s</span>
+          <span>2 m/s</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:20px;">
+        <button onclick="setSpeed(0)" style="background:linear-gradient(45deg,var(--danger),#ff6666);">停止</button>
+        <button onclick="setSpeed(0.5)">慢速</button>
+        <button onclick="setSpeed(1.0)">中速</button>
+        <button onclick="setSpeed(1.5)">快速</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 云台控制模态框 -->
+  <div class="modal-overlay" id="gimbalModal">
+    <div class="control-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">云台控制</h2>
+        <button class="modal-close" onclick="closeGimbalModal()">&times;</button>
+      </div>
+      <div class="gimbal-control">
+        <button class="gimbal-btn up" onclick="gimbalMove('up')">↑</button>
+        <button class="gimbal-btn left" onclick="gimbalMove('left')">←</button>
+        <button class="gimbal-btn center" onclick="gimbalMove('center')">中心</button>
+        <button class="gimbal-btn right" onclick="gimbalMove('right')">→</button>
+        <button class="gimbal-btn down" onclick="gimbalMove('down')">↓</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:20px;font-family:var(--font-display);font-size:0.9rem;">
+        <div style="text-align:center;">
+          <div style="color:var(--neon-blue);margin-bottom:4px;">水平角度</div>
+          <div style="color:var(--neon-cyan);" id="gimbalHorizontal">0°</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="color:var(--neon-blue);margin-bottom:4px;">垂直角度</div>
+          <div style="color:var(--neon-cyan);" id="gimbalVertical">0°</div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:20px;">
+        <button onclick="resetGimbal()" style="background:linear-gradient(45deg,var(--neon-purple),var(--neon-pink));">重置位置</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 灯光控制模态框 -->
+  <div class="modal-overlay" id="lightModal">
+    <div class="control-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">灯光控制</h2>
+        <button class="modal-close" onclick="closeLightModal()">&times;</button>
+      </div>
+      <div class="light-control-grid">
+        <div class="light-control-item">
+          <div style="color:var(--neon-cyan);font-weight:600;margin-bottom:10px;">前照灯</div>
+          <label class="light-toggle">
+            <input type="checkbox" id="frontLight" onchange="toggleLight('front', this.checked)">
+            <span class="light-slider"></span>
+          </label>
+          <div style="margin-top:10px;font-size:0.8rem;color:var(--neon-blue);">亮度: <span id="frontBrightness">100%</span></div>
+          <input type="range" min="0" max="100" value="100" style="width:100%;margin-top:5px;" onchange="setBrightness('front', this.value)">
+        </div>
+        <div class="light-control-item">
+          <div style="color:var(--neon-cyan);font-weight:600;margin-bottom:10px;">后照灯</div>
+          <label class="light-toggle">
+            <input type="checkbox" id="rearLight" onchange="toggleLight('rear', this.checked)">
+            <span class="light-slider"></span>
+          </label>
+          <div style="margin-top:10px;font-size:0.8rem;color:var(--neon-blue);">亮度: <span id="rearBrightness">100%</span></div>
+          <input type="range" min="0" max="100" value="100" style="width:100%;margin-top:5px;" onchange="setBrightness('rear', this.value)">
+        </div>
+        <div class="light-control-item">
+          <div style="color:var(--neon-cyan);font-weight:600;margin-bottom:10px;">警示灯</div>
+          <label class="light-toggle">
+            <input type="checkbox" id="warningLight" onchange="toggleLight('warning', this.checked)">
+            <span class="light-slider"></span>
+          </label>
+          <div style="margin-top:10px;font-size:0.8rem;color:var(--neon-blue);">闪烁频率: <span id="warningFreq">1Hz</span></div>
+          <input type="range" min="1" max="10" value="1" style="width:100%;margin-top:5px;" onchange="setFrequency('warning', this.value)">
+        </div>
+        <div class="light-control-item">
+          <div style="color:var(--neon-cyan);font-weight:600;margin-bottom:10px;">激光器</div>
+          <label class="light-toggle">
+            <input type="checkbox" id="laserLight" onchange="toggleLight('laser', this.checked)">
+            <span class="light-slider"></span>
+          </label>
+          <div style="margin-top:10px;font-size:0.8rem;color:var(--neon-blue);">功率: <span id="laserPower">50%</span></div>
+          <input type="range" min="0" max="100" value="50" style="width:100%;margin-top:5px;" onchange="setPower('laser', this.value)">
+        </div>
+        <div class="light-control-item">
+          <div style="color:var(--neon-cyan);font-weight:600;margin-bottom:10px;">状态灯</div>
+          <label class="light-toggle">
+            <input type="checkbox" id="statusLight" checked onchange="toggleLight('status', this.checked)">
+            <span class="light-slider"></span>
+          </label>
+          <div style="margin-top:10px;font-size:0.8rem;color:var(--neon-blue);">颜色模式</div>
+          <select style="width:100%;margin-top:5px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:4px;padding:4px;color:#fff;" onchange="setStatusColor(this.value)">
+            <option value="blue">蓝色</option>
+            <option value="green">绿色</option>
+            <option value="red">红色</option>
+            <option value="yellow">黄色</option>
+          </select>
+        </div>
+        <div class="light-control-item">
+          <div style="color:var(--neon-cyan);font-weight:600;margin-bottom:10px;">全部灯光</div>
+          <button onclick="toggleAllLights()" style="background:linear-gradient(45deg,var(--neon-green),var(--neon-cyan));width:100%;margin:5px 0;">全部开/关</button>
+          <button onclick="emergencyLight()" style="background:linear-gradient(45deg,var(--danger),#ff6666);width:100%;margin:5px 0;">紧急照明</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 功能按钮模态框 -->
+  <div class="modal-overlay" id="functionModal">
+    <div class="control-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">功能按钮</h2>
+        <button class="modal-close" onclick="closeFunctionModal()">&times;</button>
+      </div>
+      <div class="function-grid">
+        <button class="function-btn" onclick="toggleFunction('arm')" id="armBtn">
+          <div class="function-icon">🦾</div>
+          <div>机械臂</div>
+        </button>
+        <button class="function-btn" onclick="toggleFunction('camera')" id="cameraBtn">
+          <div class="function-icon">📷</div>
+          <div>拍照</div>
+        </button>
+        <button class="function-btn" onclick="toggleFunction('voice')" id="voiceBtn">
+          <div class="function-icon">🎤</div>
+          <div>语音播报</div>
+        </button>
+        <button class="function-btn" onclick="toggleFunction('sensor')" id="sensorBtn">
+          <div class="function-icon">📡</div>
+          <div>传感器扫描</div>
+        </button>
+        <button class="function-btn" onclick="toggleFunction('emergency')" id="emergencyBtn">
+          <div class="function-icon">🚨</div>
+          <div>紧急停止</div>
+        </button>
+        <button class="function-btn" onclick="toggleFunction('auto')" id="autoBtn">
+          <div class="function-icon">🤖</div>
+          <div>自动导航</div>
+        </button>
+        <button class="function-btn" onclick="toggleFunction('cleaning')" id="cleaningBtn">
+          <div class="function-icon">🧹</div>
+          <div>清洁模式</div>
+        </button>
+        <button class="function-btn" onclick="toggleFunction('mapping')" id="mappingBtn">
+          <div class="function-icon">🗺️</div>
+          <div>建图模式</div>
+        </button>
+        <button class="function-btn" onclick="toggleFunction('charge')" id="chargeBtn">
+          <div class="function-icon">🔋</div>
+          <div>返回充电</div>
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 任务控制模态框 -->
+  <div class="modal-overlay" id="taskControlModal">
+    <div class="control-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">任务控制</h2>
+        <button class="modal-close" onclick="closeTaskControlModal()">&times;</button>
+      </div>
+      <div style="margin-bottom:20px;">
+        <div style="display:flex;gap:10px;justify-content:center;">
+          <button onclick="startCurrentTask()" style="background:linear-gradient(45deg,var(--neon-green),var(--neon-cyan));">开始任务</button>
+          <button onclick="pauseCurrentTask()" style="background:linear-gradient(45deg,var(--warn),var(--neon-orange));">暂停任务</button>
+          <button onclick="stopCurrentTask()" style="background:linear-gradient(45deg,var(--danger),#ff6666);">停止任务</button>
+        </div>
+      </div>
+      <div class="task-control-grid" id="taskControlGrid">
+        <!-- 任务卡片将通过JavaScript动态生成 -->
+      </div>
+    </div>
+  </div>
+  
+  <!-- 目标点设置模态框 -->
+  <div class="modal-overlay" id="targetModal">
+    <div class="control-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">目标点设置</h2>
+        <button class="modal-close" onclick="closeTargetModal()">&times;</button>
+      </div>
+      <div style="margin-bottom:20px;">
+        <div style="display:flex;gap:10px;justify-content:center;margin-bottom:15px;">
+          <button onclick="addTargetPoint()" style="background:linear-gradient(45deg,var(--neon-green),var(--neon-cyan));">添加目标点</button>
+          <button onclick="clearTargetPoints()" style="background:linear-gradient(45deg,var(--danger),#ff6666);">清除所有</button>
+          <button onclick="saveTargetPoints()">保存路径</button>
+        </div>
+        <div class="path-planning-map" id="targetMap" onclick="addTargetOnClick(event)">
+          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--neon-cyan);font-family:var(--font-display);text-align:center;">
+            点击地图添加目标点<br>
+            <span style="font-size:0.8rem;color:var(--neon-blue);">当前目标点数: <span id="targetCount">0</span></span>
+          </div>
+        </div>
+      </div>
+      <div style="background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:8px;padding:10px;max-height:150px;overflow-y:auto;">
+        <div style="font-family:var(--font-display);font-weight:600;margin-bottom:10px;color:var(--neon-cyan);">目标点列表</div>
+        <div id="targetPointsList">
+          <div style="color:var(--neon-blue);font-size:0.9rem;">暂无目标点</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 路径规划模态框 -->
+  <div class="modal-overlay" id="pathPlanningModal">
+    <div class="control-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">路径规划</h2>
+        <button class="modal-close" onclick="closePathPlanningModal()">&times;</button>
+      </div>
+      <div style="margin-bottom:20px;">
+        <div style="display:flex;gap:10px;justify-content:center;margin-bottom:15px;">
+          <button onclick="calculatePath()" style="background:linear-gradient(45deg,var(--neon-green),var(--neon-cyan));">计算路径</button>
+          <button onclick="optimizePath()">优化路径</button>
+          <button onclick="clearPath()" style="background:linear-gradient(45deg,var(--danger),#ff6666);">清除路径</button>
+        </div>
+        <div class="path-planning-map" id="pathMap">
+          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--neon-cyan);font-family:var(--font-display);text-align:center;">
+            路径规划地图<br>
+            <span style="font-size:0.8rem;color:var(--neon-blue);">路径长度: <span id="pathLength">0</span>m</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:20px;margin-top:20px;font-family:var(--font-display);font-size:0.9rem;">
+        <div style="flex:1;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:8px;padding:10px;">
+          <div style="color:var(--neon-cyan);font-weight:600;margin-bottom:8px;">路径信息</div>
+          <div style="margin-bottom:4px;">预计时间: <span style="color:var(--neon-green);" id="pathTime">--</span></div>
+          <div style="margin-bottom:4px;">路径点数: <span style="color:var(--neon-green);" id="pathPoints">0</span></div>
+          <div>安全等级: <span style="color:var(--neon-green);" id="pathSafety">高</span></div>
+        </div>
+        <div style="flex:1;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:8px;padding:10px;">
+          <div style="color:var(--neon-cyan);font-weight:600;margin-bottom:8px;">规划选项</div>
+          <label style="display:block;margin-bottom:4px;font-size:0.8rem;">
+            <input type="checkbox" checked> 避障优先
+          </label>
+          <label style="display:block;margin-bottom:4px;font-size:0.8rem;">
+            <input type="checkbox" checked> 最短路径
+          </label>
+          <label style="display:block;font-size:0.8rem;">
+            <input type="checkbox"> 平滑路径
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    // 假数据
+    const robots = [
+      {
+        id: 1, name: '机器人A', status: 'online', pos: 'A区-北门', battery: 87, task: '巡检中',
+        details: {
+          mode: '自动', speed: '1.2 m/s', batteryTime: '4.2小时',
+          radar: { front: '2.5m', back: '1.8m', left: '0.9m', right: '1.2m' },
+          imu: { x: '-0.5°', y: '1.2°', z: '0.8°' },
+          environment: { temp: '22.5°C', humidity: '45%', coreTemp: '38.2°C' },
+          health: { motor: '正常', batteryHealth: '92%', cpuLoad: '45%', storage: '67%' },
+          currentTask: { name: '早班巡检', progress: '65%', nextTarget: '巡检点4', completion: '11:30' },
+          faultCodes: '无故障码',
+          logs: [
+            { time: '20:00:15', level: 'info', message: '开始执行巡检任务' },
+            { time: '19:59:50', level: 'info', message: '完成巡检点3检测' },
+            { time: '19:58:30', level: 'warn', message: '检测到轻微异常温度' },
+            { time: '19:57:15', level: 'info', message: '路径规划完成' }
+          ]
+        }
+      },
+      {
+        id: 2, name: '机器人B', status: 'online', pos: 'B区-主楼', battery: 62, task: '空闲',
+        details: {
+          mode: '手动', speed: '0.0 m/s', batteryTime: '2.8小时',
+          radar: { front: '3.2m', back: '2.1m', left: '1.5m', right: '1.8m' },
+          imu: { x: '0.2°', y: '-0.8°', z: '1.1°' },
+          environment: { temp: '23.1°C', humidity: '42%', coreTemp: '36.8°C' },
+          health: { motor: '正常', batteryHealth: '88%', cpuLoad: '32%', storage: '71%' },
+          currentTask: { name: '无任务', progress: '0%', nextTarget: '待分配', completion: '--' },
+          faultCodes: '无故障码',
+          logs: [
+            { time: '20:01:20', level: 'info', message: '进入空闲模式' },
+            { time: '19:55:10', level: 'info', message: '完成设备点检任务' },
+            { time: '19:50:30', level: 'info', message: '返回充电站' }
+          ]
+        }
+      },
+      {
+        id: 3, name: '机器人C', status: 'offline', pos: 'C区-停车场', battery: 0, task: '离线',
+        details: {
+          mode: '离线', speed: '0.0 m/s', batteryTime: '0小时',
+          radar: { front: '--', back: '--', left: '--', right: '--' },
+          imu: { x: '--', y: '--', z: '--' },
+          environment: { temp: '--', humidity: '--', coreTemp: '--' },
+          health: { motor: '未知', batteryHealth: '0%', cpuLoad: '0%', storage: '--' },
+          currentTask: { name: '无任务', progress: '0%', nextTarget: '离线', completion: '--' },
+          faultCodes: 'ERR001: 通信中断',
+          logs: [
+            { time: '19:59:10', level: 'error', message: '通信连接中断' },
+            { time: '19:58:45', level: 'warn', message: '信号强度弱' },
+            { time: '19:58:20', level: 'error', message: '系统异常重启' }
+          ]
+        }
+      },
+      {
+        id: 4, name: '机器人D', status: 'online', pos: 'D区-仓库', battery: 45, task: '充电中',
+        details: {
+          mode: '充电', speed: '0.0 m/s', batteryTime: '1.5小时',
+          radar: { front: '1.0m', back: '0.5m', left: '0.8m', right: '0.7m' },
+          imu: { x: '0.0°', y: '0.0°', z: '0.0°' },
+          environment: { temp: '21.8°C', humidity: '48%', coreTemp: '35.2°C' },
+          health: { motor: '正常', batteryHealth: '85%', cpuLoad: '15%', storage: '69%' },
+          currentTask: { name: '充电任务', progress: '45%', nextTarget: '充电完成', completion: '20:45' },
+          faultCodes: '无故障码',
+          logs: [
+            { time: '20:00:30', level: 'info', message: '开始充电' },
+            { time: '19:58:30', level: 'warn', message: '电量低于20%，自动前往充电站' },
+            { time: '19:55:20', level: 'info', message: '完成例行巡检任务' }
+          ]
+        }
+      },
+      {
+        id: 5, name: '机器人E', status: 'online', pos: 'E区-南门', battery: 73, task: '巡检中',
+        details: {
+          mode: '自动', speed: '0.8 m/s', batteryTime: '3.1小时',
+          radar: { front: '2.8m', back: '1.9m', left: '1.1m', right: '1.4m' },
+          imu: { x: '0.3°', y: '0.9°', z: '-0.2°' },
+          environment: { temp: '24.2°C', humidity: '40%', coreTemp: '39.1°C' },
+          health: { motor: '正常', batteryHealth: '90%', cpuLoad: '58%', storage: '64%' },
+          currentTask: { name: '夜间安防', progress: '32%', nextTarget: '巡逻点7', completion: '06:00' },
+          faultCodes: '无故障码',
+          logs: [
+            { time: '20:00:45', level: 'info', message: '执行夜间安防巡逻' },
+            { time: '19:57:45', level: 'info', message: '开始新任务' },
+            { time: '19:55:10', level: 'warn', message: '检测到可疑活动' }
+          ]
+        }
+      },
+      {
+        id: 6, name: '机器人F', status: 'online', pos: 'F区-实验楼', battery: 55, task: '巡检中',
+        details: {
+          mode: '自动', speed: '1.0 m/s', batteryTime: '2.2小时',
+          radar: { front: '2.2m', back: '1.6m', left: '0.7m', right: '1.0m' },
+          imu: { x: '-0.1°', y: '0.6°', z: '0.4°' },
+          environment: { temp: '22.0°C', humidity: '50%', coreTemp: '37.5°C' },
+          health: { motor: '正常', batteryHealth: '87%', cpuLoad: '52%', storage: '72%' },
+          currentTask: { name: '实验楼巡检', progress: '78%', nextTarget: '实验点12', completion: '20:30' },
+          faultCodes: '无故障码',
+          logs: [
+            { time: '20:00:20', level: 'info', message: '完成实验楼巡检点11' },
+            { time: '19:58:15', level: 'info', message: '检测设备运行正常' },
+            { time: '19:56:30', level: 'info', message: '进入实验楼区域' }
+          ]
+        }
+      },
+      {
+        id: 7, name: '机器人G', status: 'offline', pos: 'G区-天台', battery: 0, task: '离线',
+        details: {
+          mode: '离线', speed: '0.0 m/s', batteryTime: '0小时',
+          radar: { front: '--', back: '--', left: '--', right: '--' },
+          imu: { x: '--', y: '--', z: '--' },
+          environment: { temp: '--', humidity: '--', coreTemp: '--' },
+          health: { motor: '未知', batteryHealth: '0%', cpuLoad: '0%', storage: '--' },
+          currentTask: { name: '无任务', progress: '0%', nextTarget: '离线', completion: '--' },
+          faultCodes: 'ERR002: 硬件故障',
+          logs: [
+            { time: '19:45:30', level: 'error', message: '硬件故障，系统停止' },
+            { time: '19:44:15', level: 'error', message: '电机异常，需要维护' },
+            { time: '19:43:50', level: 'warn', message: '检测到异常振动' }
+          ]
+        }
+      },
+      {
+        id: 8, name: '机器人H', status: 'online', pos: 'H区-机房', battery: 80, task: '空闲',
+        details: {
+          mode: '手动', speed: '0.0 m/s', batteryTime: '3.8小时',
+          radar: { front: '2.9m', back: '2.0m', left: '1.3m', right: '1.6m' },
+          imu: { x: '0.1°', y: '-0.3°', z: '0.7°' },
+          environment: { temp: '20.5°C', humidity: '35%', coreTemp: '34.8°C' },
+          health: { motor: '正常', batteryHealth: '94%', cpuLoad: '28%', storage: '75%' },
+          currentTask: { name: '无任务', progress: '0%', nextTarget: '待分配', completion: '--' },
+          faultCodes: '无故障码',
+          logs: [
+            { time: '20:01:10', level: 'info', message: '进入待机状态' },
+            { time: '19:50:20', level: 'info', message: '完成机房巡检' },
+            { time: '19:48:15', level: 'info', message: '所有设备运行正常' }
+          ]
+        }
+      },
+      {
+        id: 9, name: '机器人I', status: 'online', pos: 'I区-大厅', battery: 68, task: '巡检中',
+        details: {
+          mode: '自动', speed: '0.9 m/s', batteryTime: '2.8小时',
+          radar: { front: '2.6m', back: '1.7m', left: '1.0m', right: '1.3m' },
+          imu: { x: '0.4°', y: '0.8°', z: '-0.1°' },
+          environment: { temp: '23.5°C', humidity: '43%', coreTemp: '38.9°C' },
+          health: { motor: '正常', batteryHealth: '89%', cpuLoad: '49%', storage: '68%' },
+          currentTask: { name: '大厅巡检', progress: '45%', nextTarget: '大厅点6', completion: '20:15' },
+          faultCodes: '无故障码',
+          logs: [
+            { time: '20:00:35', level: 'info', message: '执行大厅巡检任务' },
+            { time: '19:58:25', level: 'info', message: '检测到人员流动正常' },
+            { time: '19:56:40', level: 'info', message: '开始大厅区域巡检' }
+          ]
+        }
+      },
+      {
+        id: 10, name: '机器人J', status: 'online', pos: 'J区-停车场', battery: 90, task: '充电中',
+        details: {
+          mode: '充电', speed: '0.0 m/s', batteryTime: '5.2小时',
+          radar: { front: '1.2m', back: '0.6m', left: '0.9m', right: '0.8m' },
+          imu: { x: '0.0°', y: '0.0°', z: '0.0°' },
+          environment: { temp: '21.2°C', humidity: '46%', coreTemp: '34.5°C' },
+          health: { motor: '正常', batteryHealth: '96%', cpuLoad: '12%', storage: '73%' },
+          currentTask: { name: '充电任务', progress: '90%', nextTarget: '充电完成', completion: '20:10' },
+          faultCodes: '无故障码',
+          logs: [
+            { time: '20:00:50', level: 'info', message: '充电即将完成' },
+            { time: '19:45:20', level: 'info', message: '开始充电' },
+            { time: '19:42:10', level: 'info', message: '完成停车场巡检' }
+          ]
+        }
+      }
+    ];
+    const logs = [
+      '[20:00:15] [告警] B区机器人检测到异常温度',
+      '[19:59:50] [任务] 机器人A完成巡检点3',
+      '[19:59:10] [系统] 机器人C离线',
+      '[19:58:30] [告警] D区机器人低电量',
+      '[19:57:45] [任务] 机器人E开始新任务',
+      '[19:56:20] [系统] 机器人B恢复在线',
+    ];
+    // 历史告警假数据
+    const historyAlerts = [
+      {time: '18:30:10', robot: '机器人A', type: '温度异常', level: '紧急', status: '未处理'},
+      {time: '17:15:22', robot: '机器人E', type: '低电量', level: '重要', status: '已处理'},
+      {time: '16:40:05', robot: '机器人F', type: '信号丢失', level: '提示', status: '已处理'},
+      {time: '15:20:33', robot: '机器人B', type: '碰撞检测', level: '重要', status: '未处理'},
+      {time: '14:05:18', robot: '机器人D', type: '离线', level: '提示', status: '已处理'},
+    ];
+    
+    // 任务数据
+    let tasks = [
+      {id: 101, name: '早班巡检', type: '巡检', status: '进行中', progress: 65, priority: '高', robot: '机器人A', area: 'A区-北门', startTime: '2024-01-15T08:00', endTime: '2024-01-15T12:00', description: '早班例行巡检任务'},
+      {id: 102, name: '设备点检查', type: '点检', status: '待执行', progress: 0, priority: '中', robot: '机器人B', area: 'B区-主楼', startTime: '2024-01-15T14:00', endTime: '2024-01-15T16:00', description: '设备定期点检任务'},
+      {id: 103, name: '夜间安防', type: '安防', status: '异常中断', progress: 32, priority: '高', robot: '机器人C', area: 'C区-停车场', startTime: '2024-01-15T20:00', endTime: '2024-01-16T06:00', description: '夜间安防巡逻任务'},
+      {id: 104, name: '例行巡检', type: '巡检', status: '已完成', progress: 100, priority: '中', robot: '机器人D', area: 'D区-仓库', startTime: '2024-01-15T10:00', endTime: '2024-01-15T11:30', description: '例行巡检任务'},
+    ];
+    
+    let selectedRobot = robots[0];
+    let editingTaskId = null; // 当前编辑的任务ID
+    // 页面内容模板
+    const pages = {
+      overview: `
+        <div class="dashboard">
+          <div class="dashboard-card"><div class="label">在线机器人</div><div class="value">8</div><div class="desc">共10台</div></div>
+          <div class="dashboard-card"><div class="label">今日任务</div><div class="value">12</div><div class="desc">已完成8</div></div>
+          <div class="dashboard-card"><div class="label">今日告警</div><div class="value" style="color:var(--danger)">2</div><div class="desc">需处理</div></div>
+          <div class="dashboard-card"><div class="label">设备健康度</div><div class="value" style="color:var(--neon-green)">97%</div><div class="desc">良好</div></div>
+        </div>
+        <div class="panel">
+          <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:600;margin-bottom:15px;color:var(--neon-cyan);text-shadow:0 0 5px var(--neon-cyan),0 0 2px rgba(0,0,0,0.3);">机器人位置总览</div>
+          <div class="overview-map"></div>
+        </div>
+        <div class="panel">
+          <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:600;margin-bottom:15px;color:var(--neon-cyan);text-shadow:0 0 5px var(--neon-cyan),0 0 2px rgba(0,0,0,0.3);">重要告警摘要</div>
+          <ul style="margin:0;padding-left:20px;color:var(--neon-blue);font-family:var(--font-body);font-size:1rem;line-height:1.8;">
+            <li style="margin-bottom:8px;padding:8px 12px;background:var(--bg-glass);border-radius:8px;border-left:3px solid var(--danger);transition:all var(--transition-fast);color:var(--danger);">[20:00:15] B区机器人检测到异常温度</li>
+            <li style="margin-bottom:8px;padding:8px 12px;background:var(--bg-glass);border-radius:8px;border-left:3px solid var(--danger);transition:all var(--transition-fast);color:var(--danger);">[19:58:30] D区机器人低电量</li>
+          </ul>
+        </div>
+      `,
+      monitor: `
+        <div class="panel" style="margin-bottom:20px;">
+          <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:600;margin-bottom:15px;color:var(--neon-cyan);text-shadow:0 0 5px var(--neon-cyan),0 0 2px rgba(0,0,0,0.3);">实时视频流</div>
+          <div style="display:flex;gap:20px;flex-wrap:wrap;">
+            <div style="flex:1 1 240px;min-width:200px;height:200px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:16px;box-shadow:0 0 6px rgba(0,170,255,0.2);backdrop-filter:blur(15px);display:flex;align-items:center;justify-content:center;color:var(--neon-cyan);font-family:var(--font-display);font-size:1.1rem;letter-spacing:2px;">主摄像头</div>
+            <div style="flex:1 1 240px;min-width:200px;height:200px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:16px;box-shadow:0 0 6px rgba(0,170,255,0.2);backdrop-filter:blur(15px);display:flex;align-items:center;justify-content:center;color:var(--neon-blue);font-family:var(--font-display);font-size:1.1rem;letter-spacing:2px;">辅助摄像头</div>
+            <div style="flex:1 1 240px;min-width:200px;height:200px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:16px;box-shadow:0 0 6px rgba(0,170,255,0.2);backdrop-filter:blur(15px);display:flex;align-items:center;justify-content:center;color:var(--neon-green);font-family:var(--font-display);font-size:1.1rem;letter-spacing:2px;">热成像</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:600;margin-bottom:15px;color:var(--neon-cyan);text-shadow:0 0 5px var(--neon-cyan),0 0 2px rgba(0,0,0,0.3);">地图与传感器融合视图</div>
+          <div style="width:100%;height:240px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:16px;box-shadow:0 0 6px rgba(0,170,255,0.2);backdrop-filter:blur(15px);display:flex;align-items:center;justify-content:center;color:var(--neon-cyan);font-family:var(--font-display);font-size:1.3rem;letter-spacing:3px;position:relative;overflow:hidden;">
+            <div style="position:absolute;top:0;left:0;right:0;bottom:0;background-image:linear-gradient(rgba(0,170,255,0.1) 1px, transparent 1px),linear-gradient(90deg, rgba(0,170,255,0.1) 1px, transparent 1px);background-size:30px 30px;animation:gridMove 20s linear infinite;"></div>
+            <span style="position:relative;z-index:1;">地图+传感器数据</span>
+          </div>
+        </div>
+      `,
+      tasks: `
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:600;color:var(--neon-cyan);text-shadow:0 0 5px var(--neon-cyan),0 0 2px rgba(0,0,0,0.3);">任务列表</div>
+            <button onclick="openTaskModal()" style="background:linear-gradient(45deg,var(--neon-green),var(--neon-cyan));box-shadow:0 0 6px rgba(0,255,153,0.3);">
+              <svg width="16" height="16" viewBox="0 0 16 16" style="margin-right:6px;vertical-align:middle;">
+                <path d="M8 1v6H2v2h6v6h2V9h6V7H10V1H8z" fill="currentColor"/>
+              </svg>
+              创建任务
+            </button>
+          </div>
+          <table>
+            <thead><tr><th>任务ID</th><th>名称</th><th>类型</th><th>状态</th><th>进度</th><th>操作</th></tr></thead>
+            <tbody id="taskTableBody">
+              <!-- 任务数据将通过JavaScript动态生成 -->
+            </tbody>
+          </table>
+        </div>
+      `,
+      devices: `
+        <div class="panel">
+          <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:600;margin-bottom:15px;color:var(--neon-cyan);text-shadow:0 0 5px var(--neon-cyan),0 0 2px rgba(0,0,0,0.3);">机器人设备状态</div>
+          <table>
+            <thead><tr><th>名称</th><th>电量</th><th>状态</th><th>健康度</th><th>操作</th></tr></thead>
+            <tbody id="deviceTableBody">
+              <!-- 设备数据将通过JavaScript动态生成 -->
+            </tbody>
+          </table>
+        </div>
+      `,
+      alerts: `
+        <div class="panel">
+          <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:600;margin-bottom:15px;color:var(--neon-cyan);text-shadow:0 0 5px var(--neon-cyan),0 0 2px rgba(0,0,0,0.3);">实时告警列表</div>
+          <table>
+            <thead><tr><th>时间</th><th>机器人</th><th>类型</th><th>等级</th><th>状态</th></tr></thead>
+            <tbody>
+              <tr><td>20:00:15</td><td>机器人B</td><td>温度异常</td><td style="color:var(--danger)">紧急</td><td>未处理</td></tr>
+              <tr><td>19:58:30</td><td>机器人D</td><td>低电量</td><td style="color:var(--warn)">重要</td><td>未处理</td></tr>
+              <tr><td>19:59:10</td><td>机器人C</td><td>离线</td><td style="color:#666">提示</td><td>已处理</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel" style="margin-top:20px;">
+          <div style="font-family:var(--font-display);font-size:1.1rem;font-weight:600;margin-bottom:12px;color:var(--neon-blue);text-shadow:0 0 4px var(--neon-blue),0 0 1px rgba(0,0,0,0.2);">历史告警查询</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div style="color:var(--neon-green);font-family:var(--font-body);font-size:1rem;">历史总告警数：<span id="historyAlertCount">5</span></div>
+            <div style="color:var(--danger);font-family:var(--font-body);font-size:1rem;">未处理：<span id="historyAlertUnresolved">2</span></div>
+            <div style="color:var(--neon-cyan);font-family:var(--font-body);font-size:1rem;">已处理：<span id="historyAlertResolved">3</span></div>
+          </div>
+          <table>
+            <thead><tr><th>时间</th><th>机器人</th><th>类型</th><th>等级</th><th>状态</th></tr></thead>
+            <tbody id="historyAlertTableBody">
+              <!-- 历史告警数据将通过JS渲染 -->
+            </tbody>
+          </table>
+        </div>
+      `,
+      analysis: `
+        <div class="panel">
+          <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:600;margin-bottom:15px;color:var(--neon-cyan);text-shadow:0 0 5px var(--neon-cyan),0 0 2px rgba(0,0,0,0.3);">运行数据分析概览</div>
+          <div style="display:flex;gap:20px;flex-wrap:wrap;">
+            <div style="flex:1 1 240px;min-width:200px;height:200px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:16px;box-shadow:0 0 6px rgba(0,170,255,0.2);backdrop-filter:blur(15px);display:flex;align-items:center;justify-content:center;color:var(--neon-cyan);font-family:var(--font-display);font-size:1.1rem;letter-spacing:2px;">
+              任务完成率<br><span style="font-size:2rem;font-weight:700;text-shadow:0 0 6px var(--neon-cyan),0 0 2px rgba(0,0,0,0.3);">80%</span>
+            </div>
+            <div style="flex:1 1 240px;min-width:200px;height:200px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:16px;box-shadow:0 0 6px rgba(0,170,255,0.2);backdrop-filter:blur(15px);display:flex;align-items:center;justify-content:center;color:var(--neon-blue);font-family:var(--font-display);font-size:1.1rem;letter-spacing:2px;">
+              健康趋势<br><span style="font-size:2rem;font-weight:700;text-shadow:0 0 6px var(--neon-blue),0 0 2px rgba(0,0,0,0.3);">97%</span>
+            </div>
+            <div style="flex:1 1 240px;min-width:200px;height:200px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:16px;box-shadow:0 0 6px rgba(0,170,255,0.2);backdrop-filter:blur(15px);display:flex;align-items:center;justify-content:center;color:var(--neon-green);font-family:var(--font-display);font-size:1.1rem;letter-spacing:2px;">
+              告警统计<br><span style="font-size:2rem;font-weight:700;text-shadow:0 0 6px var(--neon-green),0 0 2px rgba(0,0,0,0.3);">4</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="panel">
+          <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:600;margin-bottom:15px;color:var(--neon-cyan);text-shadow:0 0 5px var(--neon-cyan),0 0 2px rgba(0,0,0,0.3);">运行报告</div>
+          <div style="display:flex;gap:20px;flex-wrap:wrap;">
+            <div style="flex:1 1 300px;min-width:250px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:16px;box-shadow:0 0 6px rgba(0,170,255,0.2);backdrop-filter:blur(15px);padding:20px;">
+              <div style="font-family:var(--font-display);font-size:1rem;font-weight:600;color:var(--neon-blue);margin-bottom:15px;text-shadow:0 0 3px var(--neon-blue),0 0 1px rgba(0,0,0,0.2);">今日运行统计</div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-green);">总运行时间：</span>
+                <span style="color:#ffffff;">12.5小时</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-blue);">巡检里程：</span>
+                <span style="color:#ffffff;">28.6公里</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-purple);">检测点数：</span>
+                <span style="color:#ffffff;">156个</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-orange);">异常发现：</span>
+                <span style="color:var(--danger);">3个</span>
+              </div>
+            </div>
+            <div style="flex:1 1 300px;min-width:250px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:16px;box-shadow:0 0 6px rgba(0,170,255,0.2);backdrop-filter:blur(15px);padding:20px;">
+              <div style="font-family:var(--font-display);font-size:1rem;font-weight:600;color:var(--neon-blue);margin-bottom:15px;text-shadow:0 0 3px var(--neon-blue),0 0 1px rgba(0,0,0,0.2);">本周运行趋势</div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-green);">平均运行时间：</span>
+                <span style="color:#ffffff;">11.2小时/天</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-blue);">任务完成率：</span>
+                <span style="color:#ffffff;">85.7%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-purple);">故障率：</span>
+                <span style="color:var(--warn);">2.3%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-orange);">维护次数：</span>
+                <span style="color:#ffffff;">2次</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="panel">
+          <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:600;margin-bottom:15px;color:var(--neon-cyan);text-shadow:0 0 5px var(--neon-cyan),0 0 2px rgba(0,0,0,0.3);">巡检结果报表</div>
+          <div style="display:flex;gap:20px;flex-wrap:wrap;">
+            <div style="flex:1 1 400px;min-width:300px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:16px;box-shadow:0 0 6px rgba(0,170,255,0.2);backdrop-filter:blur(15px);padding:20px;">
+              <div style="font-family:var(--font-display);font-size:1rem;font-weight:600;color:var(--neon-blue);margin-bottom:15px;text-shadow:0 0 3px var(--neon-blue),0 0 1px rgba(0,0,0,0.2);">巡检点状态分布</div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--neon-green);">正常：</span>
+                <span style="color:#ffffff;">142个 (91.0%)</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--warn);">异常：</span>
+                <span style="color:#ffffff;">8个 (5.1%)</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--danger);">故障：</span>
+                <span style="color:#ffffff;">3个 (1.9%)</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--neon-blue);">未检测：</span>
+                <span style="color:#ffffff;">3个 (1.9%)</span>
+              </div>
+            </div>
+            <div style="flex:1 1 300px;min-width:250px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:16px;box-shadow:0 0 6px rgba(0,170,255,0.2);backdrop-filter:blur(15px);padding:20px;">
+              <div style="font-family:var(--font-display);font-size:1rem;font-weight:600;color:var(--neon-blue);margin-bottom:15px;text-shadow:0 0 3px var(--neon-blue),0 0 1px rgba(0,0,0,0.2);">异常类型统计</div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--danger);">温度异常：</span>
+                <span style="color:#ffffff;">2个</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--warn);">噪音异常：</span>
+                <span style="color:#ffffff;">3个</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--neon-purple);">振动异常：</span>
+                <span style="color:#ffffff;">2个</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--neon-orange);">其他异常：</span>
+                <span style="color:#ffffff;">4个</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="panel">
+          <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:600;margin-bottom:15px;color:var(--neon-cyan);text-shadow:0 0 5px var(--neon-cyan),0 0 2px rgba(0,0,0,0.3);">路径效率分析</div>
+          <div style="display:flex;gap:20px;flex-wrap:wrap;">
+            <div style="flex:1 1 350px;min-width:300px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:16px;box-shadow:0 0 6px rgba(0,170,255,0.2);backdrop-filter:blur(15px);padding:20px;">
+              <div style="font-family:var(--font-display);font-size:1rem;font-weight:600;color:var(--neon-blue);margin-bottom:15px;text-shadow:0 0 3px var(--neon-blue),0 0 1px rgba(0,0,0,0.2);">路径优化指标</div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-green);">平均路径长度：</span>
+                <span style="color:#ffffff;">2.8公里</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-blue);">路径重复率：</span>
+                <span style="color:#ffffff;">12.5%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-purple);">避障次数：</span>
+                <span style="color:#ffffff;">8次</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-orange);">路径规划时间：</span>
+                <span style="color:#ffffff;">3.2秒</span>
+              </div>
+            </div>
+            <div style="flex:1 1 300px;min-width:250px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:16px;box-shadow:0 0 6px rgba(0,170,255,0.2);backdrop-filter:blur(15px);padding:20px;">
+              <div style="font-family:var(--font-display);font-size:1rem;font-weight:600;color:var(--neon-blue);margin-bottom:15px;text-shadow:0 0 3px var(--neon-blue),0 0 1px rgba(0,0,0,0.2);">效率对比</div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-green);">最优路径：</span>
+                <span style="color:#ffffff;">机器人A</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-blue);">平均效率：</span>
+                <span style="color:#ffffff;">87.3%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-purple);">最低效率：</span>
+                <span style="color:var(--warn);">机器人C</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-orange);">改进空间：</span>
+                <span style="color:#ffffff;">12.7%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="panel">
+          <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:600;margin-bottom:15px;color:var(--neon-cyan);text-shadow:0 0 5px var(--neon-cyan),0 0 2px rgba(0,0,0,0.3);">设备健康趋势图</div>
+          <div style="display:flex;gap:20px;flex-wrap:wrap;">
+            <div style="flex:1 1 400px;min-width:300px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:16px;box-shadow:0 0 6px rgba(0,170,255,0.2);backdrop-filter:blur(15px);padding:20px;">
+              <div style="font-family:var(--font-display);font-size:1rem;font-weight:600;color:var(--neon-blue);margin-bottom:15px;text-shadow:0 0 3px var(--neon-blue),0 0 1px rgba(0,0,0,0.2);">健康度趋势（近7天）</div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--neon-green);">第1天：</span>
+                <span style="color:#ffffff;">98%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--neon-green);">第2天：</span>
+                <span style="color:#ffffff;">97%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--neon-green);">第3天：</span>
+                <span style="color:#ffffff;">96%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--warn);">第4天：</span>
+                <span style="color:#ffffff;">94%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--warn);">第5天：</span>
+                <span style="color:#ffffff;">93%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--neon-green);">第6天：</span>
+                <span style="color:#ffffff;">95%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--neon-green);">第7天：</span>
+                <span style="color:#ffffff;">97%</span>
+              </div>
+            </div>
+            <div style="flex:1 1 300px;min-width:250px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:16px;box-shadow:0 0 6px rgba(0,170,255,0.2);backdrop-filter:blur(15px);padding:20px;">
+              <div style="font-family:var(--font-display);font-size:1rem;font-weight:600;color:var(--neon-blue);margin-bottom:15px;text-shadow:0 0 3px var(--neon-blue),0 0 1px rgba(0,0,0,0.2);">关键指标监控</div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-green);">电池健康度：</span>
+                <span style="color:#ffffff;">92%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-blue);">传感器状态：</span>
+                <span style="color:#ffffff;">正常</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-purple);">机械部件：</span>
+                <span style="color:var(--warn);">需维护</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-orange);">软件系统：</span>
+                <span style="color:#ffffff;">正常</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="panel">
+          <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:600;margin-bottom:15px;color:var(--neon-cyan);text-shadow:0 0 5px var(--neon-cyan),0 0 2px rgba(0,0,0,0.3);">告警统计分析</div>
+          <div style="display:flex;gap:20px;flex-wrap:wrap;">
+            <div style="flex:1 1 350px;min-width:300px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:16px;box-shadow:0 0 6px rgba(0,170,255,0.2);backdrop-filter:blur(15px);padding:20px;">
+              <div style="font-family:var(--font-display);font-size:1rem;font-weight:600;color:var(--neon-blue);margin-bottom:15px;text-shadow:0 0 3px var(--neon-blue),0 0 1px rgba(0,0,0,0.2);">告警类型分布</div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--danger);">紧急告警：</span>
+                <span style="color:#ffffff;">2个 (20%)</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--warn);">重要告警：</span>
+                <span style="color:#ffffff;">4个 (40%)</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--neon-blue);">一般告警：</span>
+                <span style="color:#ffffff;">3个 (30%)</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-body);font-size:0.9rem;">
+                <span style="color:var(--neon-green);">提示信息：</span>
+                <span style="color:#ffffff;">1个 (10%)</span>
+              </div>
+            </div>
+            <div style="flex:1 1 300px;min-width:250px;background:var(--bg-glass);border:1px solid rgba(0,170,255,0.3);border-radius:16px;box-shadow:0 0 6px rgba(0,170,255,0.2);backdrop-filter:blur(15px);padding:20px;">
+              <div style="font-family:var(--font-display);font-size:1rem;font-weight:600;color:var(--neon-blue);margin-bottom:15px;text-shadow:0 0 3px var(--neon-blue),0 0 1px rgba(0,0,0,0.2);">处理效率统计</div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-green);">平均响应时间：</span>
+                <span style="color:#ffffff;">3.2分钟</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-blue);">处理完成率：</span>
+                <span style="color:#ffffff;">85%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-purple);">自动处理：</span>
+                <span style="color:#ffffff;">60%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-body);font-size:0.95rem;">
+                <span style="color:var(--neon-orange);">人工干预：</span>
+                <span style="color:#ffffff;">40%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `,
+      settings: `
+        <div class="panel">
+          <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:600;margin-bottom:15px;color:var(--neon-cyan);text-shadow:0 0 5px var(--neon-cyan),0 0 2px rgba(0,0,0,0.3);">系统设置</div>
+          <ul style="margin:0;padding-left:20px;color:var(--neon-blue);font-family:var(--font-body);font-size:1rem;line-height:1.8;">
+            <li style="margin-bottom:8px;padding:8px 12px;background:var(--bg-glass);border-radius:8px;border-left:3px solid var(--neon-cyan);transition:all var(--transition-fast);">用户管理（管理员、操作员、维护员、只读用户）</li>
+            <li style="margin-bottom:8px;padding:8px 12px;background:var(--bg-glass);border-radius:8px;border-left:3px solid var(--neon-blue);transition:all var(--transition-fast);">权限分配与审计</li>
+            <li style="margin-bottom:8px;padding:8px 12px;background:var(--bg-glass);border-radius:8px;border-left:3px solid var(--neon-green);transition:all var(--transition-fast);">地图管理与电子围栏设置</li>
+            <li style="margin-bottom:8px;padding:8px 12px;background:var(--bg-glass);border-radius:8px;border-left:3px solid var(--neon-purple);transition:all var(--transition-fast);">系统参数配置（网络、通知、存储等）</li>
+            <li style="margin-bottom:8px;padding:8px 12px;background:var(--bg-glass);border-radius:8px;border-left:3px solid var(--neon-orange);transition:all var(--transition-fast);">机器人注册与管理</li>
+          </ul>
+        </div>
+      `
+    };
+    // 页面切换
+    function switchPage(page, btn) {
+      document.getElementById('mainContent').innerHTML = pages[page];
+      document.querySelectorAll('.nav .menu button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      
+      // 如果切换到任务页面，渲染任务表格
+      if (page === 'tasks') {
+        setTimeout(() => renderTaskTable(), 100);
+      }
+      // 如果切换到告警页面，渲染历史告警表格
+      if (page === 'alerts') {
+        setTimeout(() => renderHistoryAlertTable(), 100);
+      }
+      // 如果切换到设备管理页面，渲染设备表格
+      if (page === 'devices') {
+        setTimeout(() => renderDeviceTable(), 100);
+      }
+    }
+    // 机器人列表渲染
+    function renderRobotList() {
+      const list = document.getElementById('robotList');
+      list.innerHTML = robots.map(r => `
+        <div class="robot-item${selectedRobot.id===r.id?' selected':''}" onclick="selectRobot(${r.id})">
+          <span class="robot-status${r.status==='offline'?' offline':''}"></span>
+          <div class="robot-info">
+            <span class="robot-name">${r.name}</span>
+            <span class="robot-pos">${r.pos}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+    // 机器人详细信息
+    function renderRobotDetail() {
+      const r = selectedRobot;
+      document.getElementById('robotDetail').innerHTML = `
+        <div><b>${r.name}</b> (${r.status==='online'?'在线':'离线'})</div>
+        <div>位置：${r.pos}</div>
+        <div>电量：${r.battery}%</div>
+        <div>当前任务：${r.task}</div>
+        <div>健康度：${r.status==='online'? (90+Math.floor(Math.random()*10))+'%' : '--'}</div>
+      `;
+    }
+    // 日志渲染
+    function renderLogList() {
+      document.getElementById('logList').innerHTML = logs.map(l => `<div class="log-item">${l}</div>`).join('');
+    }
+    // 选中机器人
+    function selectRobot(id) {
+      selectedRobot = robots.find(r => r.id===id);
+      renderRobotList();
+      renderRobotDetail();
+    }
+    // 赛博朋克加载动画控制
+    function initLoadingAnimation() {
+      // 创建数字雨效果
+      createDigitalRain();
+      // 创建数据流动粒子
+      createDataStream();
+      // 设置加载完成时机
+      setTimeout(() => {
+        hideLoadingAnimation();
+      }, 4500); // 4.5秒后隐藏加载动画
+    }
+    
+    // 创建数字雨效果
+    function createDigitalRain() {
+      const digitalRain = document.getElementById('digitalRain');
+      // 使用更符合《黑客帝国》风格的字符，包含日文片假名和数字
+      const characters = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZアイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+      const columns = Math.floor(window.innerWidth / 20);
+      
+      for (let i = 0; i < columns; i++) {
+        const column = document.createElement('div');
+        
+        // 随机选择亮度等级
+        const brightness = Math.random();
+        if (brightness > 0.8) {
+          column.className = 'rain-column bright';
+        } else if (brightness > 0.4) {
+          column.className = 'rain-column medium';
+        } else {
+          column.className = 'rain-column dim';
+        }
+        
+        column.style.left = i * 20 + 'px';
+        column.style.animationDelay = Math.random() * 3 + 's';
+        column.style.animationDuration = (2 + Math.random() * 3) + 's';
+        
+        // 生成随机字符串，使用竖直排列
+        let text = '';
+        const length = 15 + Math.floor(Math.random() * 20);
+        for (let j = 0; j < length; j++) {
+          text += characters.charAt(Math.floor(Math.random() * characters.length));
+        }
+        column.textContent = text;
+        
+        digitalRain.appendChild(column);
+      }
+    }
+    
+    // 创建数据流动粒子
+    function createDataStream() {
+      const dataStream = document.getElementById('dataStream');
+      const particleCount = 60;
+      
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'data-particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 4 + 's';
+        particle.style.animationDuration = (3 + Math.random() * 2) + 's';
+        
+        // 随机选择不同的运动轨迹
+        const animations = ['dataFlow', 'dataFlowDiagonal', 'dataFlowVertical'];
+        const randomAnimation = animations[Math.floor(Math.random() * animations.length)];
+        particle.style.animationName = randomAnimation;
+        
+        // 随机颜色和大小
+        const colors = ['#00ff41', '#00ffff', '#ff0080', '#ff6600'];
+        particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+        
+        const size = 1 + Math.random() * 3;
+        particle.style.width = size + 'px';
+        particle.style.height = size + 'px';
+        
+        // 添加随机的盒子阴影效果
+        particle.style.boxShadow = `0 0 ${size * 2}px currentColor`;
+        
+        dataStream.appendChild(particle);
+      }
+    }
+    
+    // 隐藏加载动画
+    function hideLoadingAnimation() {
+      const loadingOverlay = document.getElementById('loadingOverlay');
+      loadingOverlay.classList.add('hidden');
+      
+      // 1秒后完全移除加载动画元素
+      setTimeout(() => {
+        loadingOverlay.remove();
+      }, 1000);
+    }
+    
+    // 初始化
+    function init() {
+      document.getElementById('mainContent').innerHTML = pages['overview'];
+      renderRobotList();
+      renderRobotDetail();
+      renderLogList();
+    }
+    
+    // 页面加载时先显示加载动画
+    window.addEventListener('DOMContentLoaded', () => {
+      initLoadingAnimation();
+      // 延迟初始化主界面，确保加载动画先显示
+      setTimeout(init, 100);
+    });
+    // 全局状态弹窗交互
+    function toggleGlobalStatusPopup(e) {
+      e.stopPropagation();
+      const popup = document.getElementById('globalStatusPopup');
+      popup.classList.toggle('active');
+      // 点击外部关闭
+      if (popup.classList.contains('active')) {
+        setTimeout(() => {
+          document.addEventListener('click', closeGlobalStatusPopup, { once: true });
+        }, 0);
+      }
+    }
+    function closeGlobalStatusPopup(e) {
+      const popup = document.getElementById('globalStatusPopup');
+      if (popup && !popup.contains(e.target)) {
+        popup.classList.remove('active');
+      }
+    }
+    // 语言切换（示例）
+    function switchLang(lang) {
+      alert('切换语言到: ' + (lang==='zh'?'中文':'English'));
+    }
+    // 退出登录（示例）
+    function logout() {
+      alert('已退出登录');
+      // 可跳转到登录页 window.location.href = '/login';
+    }
+    function showNotifyDetail() {
+      alert('跳转到通知中心或显示详细信息');
+    }
+    
+    // 任务管理相关函数
+    function renderTaskTable() {
+      const tbody = document.getElementById('taskTableBody');
+      if (!tbody) return;
+      
+      tbody.innerHTML = tasks.map(task => `
+        <tr>
+          <td>${task.id}</td>
+          <td>${task.name}</td>
+          <td>${task.type}</td>
+          <td style="color:${getStatusColor(task.status)}">${task.status}</td>
+          <td>${task.progress}%</td>
+          <td>
+            <div class="task-actions">
+              <button class="btn-small btn-edit" onclick="editTask(${task.id})">编辑</button>
+              <button class="btn-small btn-delete" onclick="deleteTask(${task.id})">删除</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+    
+    function getStatusColor(status) {
+      switch(status) {
+        case '进行中': return 'var(--neon-green)';
+        case '待执行': return 'var(--warn)';
+        case '已完成': return 'var(--neon-green)';
+        case '异常中断': return 'var(--danger)';
+        default: return 'var(--neon-blue)';
+      }
+    }
+    
+    function openTaskModal(taskId = null) {
+      const modal = document.getElementById('taskModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const form = document.getElementById('taskForm');
+      const saveBtn = document.getElementById('saveTaskBtn');
+      
+      // 重置表单
+      form.reset();
+      
+      if (taskId) {
+        // 编辑模式
+        editingTaskId = taskId;
+        const task = tasks.find(t => t.id === taskId);
+        if (task) {
+          modalTitle.textContent = '编辑任务';
+          saveBtn.textContent = '更新任务';
+          
+          // 填充表单数据
+          document.getElementById('taskName').value = task.name;
+          document.getElementById('taskType').value = task.type;
+          document.getElementById('taskPriority').value = task.priority;
+          document.getElementById('taskRobot').value = task.robot;
+          document.getElementById('taskStartTime').value = task.startTime;
+          document.getElementById('taskEndTime').value = task.endTime;
+          document.getElementById('taskArea').value = task.area;
+          document.getElementById('taskDescription').value = task.description;
+        }
+      } else {
+        // 创建模式
+        editingTaskId = null;
+        modalTitle.textContent = '创建新任务';
+        saveBtn.textContent = '保存任务';
+        
+        // 设置默认时间
+        const now = new Date();
+        const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+        document.getElementById('taskStartTime').value = now.toISOString().slice(0, 16);
+        document.getElementById('taskEndTime').value = tomorrow.toISOString().slice(0, 16);
+      }
+      
+      modal.classList.add('active');
+      
+      // 点击模态框外部关闭
+      modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+          closeTaskModal();
+        }
+      });
+    }
+    
+    function closeTaskModal() {
+      const modal = document.getElementById('taskModal');
+      modal.classList.remove('active');
+      editingTaskId = null;
+    }
+    
+    function saveTask(event) {
+      event.preventDefault();
+      
+      const formData = {
+        name: document.getElementById('taskName').value,
+        type: document.getElementById('taskType').value,
+        priority: document.getElementById('taskPriority').value,
+        robot: document.getElementById('taskRobot').value,
+        startTime: document.getElementById('taskStartTime').value,
+        endTime: document.getElementById('taskEndTime').value,
+        area: document.getElementById('taskArea').value,
+        description: document.getElementById('taskDescription').value
+      };
+      
+      if (editingTaskId) {
+        // 更新现有任务
+        const taskIndex = tasks.findIndex(t => t.id === editingTaskId);
+        if (taskIndex !== -1) {
+          tasks[taskIndex] = {
+            ...tasks[taskIndex],
+            ...formData
+          };
+          addLog(`[${getCurrentTime()}] [任务] 更新任务: ${formData.name}`);
+        }
+      } else {
+        // 创建新任务
+        const newTask = {
+          id: Math.max(...tasks.map(t => t.id), 100) + 1,
+          ...formData,
+          status: '待执行',
+          progress: 0
+        };
+        tasks.push(newTask);
+        addLog(`[${getCurrentTime()}] [任务] 创建新任务: ${formData.name}`);
+      }
+      
+      renderTaskTable();
+      closeTaskModal();
+      
+      // 显示成功消息
+      showNotification('任务保存成功！', 'success');
+    }
+    
+    function editTask(taskId) {
+      openTaskModal(taskId);
+    }
+    
+    function deleteTask(taskId) {
+      if (confirm('确定要删除这个任务吗？')) {
+        const taskIndex = tasks.findIndex(t => t.id === taskId);
+        if (taskIndex !== -1) {
+          const taskName = tasks[taskIndex].name;
+          tasks.splice(taskIndex, 1);
+          renderTaskTable();
+          addLog(`[${getCurrentTime()}] [任务] 删除任务: ${taskName}`);
+          showNotification('任务删除成功！', 'success');
+        }
+      }
+    }
+    
+    function addLog(message) {
+      logs.unshift(message);
+      if (logs.length > 50) logs.pop(); // 保持最多50条日志
+      renderLogList();
+    }
+    
+    function getCurrentTime() {
+      const now = new Date();
+      return now.toTimeString().slice(0, 8);
+    }
+    
+    function showNotification(message, type = 'info') {
+      // 创建通知元素
+      const notification = document.createElement('div');
+      notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: var(--bg-glass);
+        border: 2px solid ${type === 'success' ? 'var(--neon-green)' : 'var(--neon-cyan)'};
+        border-radius: 12px;
+        padding: 15px 20px;
+        color: #eaf6ff;
+        font-family: var(--font-display);
+        font-size: 1rem;
+        box-shadow: ${type === 'success' ? 'var(--glow-success)' : 'var(--glow-secondary)'};
+        backdrop-filter: blur(15px);
+        z-index: 10001;
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+      `;
+      notification.textContent = message;
+      
+      document.body.appendChild(notification);
+      
+      // 显示动画
+      setTimeout(() => {
+        notification.style.transform = 'translateX(0)';
+      }, 100);
+      
+      // 自动隐藏
+      setTimeout(() => {
+        notification.style.transform = 'translateX(100%)';
+        setTimeout(() => {
+          document.body.removeChild(notification);
+        }, 300);
+      }, 3000);
+    }
+    
+    // 历史告警渲染
+    function renderHistoryAlertTable() {
+      const tbody = document.getElementById('historyAlertTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = historyAlerts.map(alert => `
+        <tr>
+          <td>${alert.time}</td>
+          <td>${alert.robot}</td>
+          <td>${alert.type}</td>
+          <td style="color:${getAlertLevelColor(alert.level)}">${alert.level}</td>
+          <td style="color:${alert.status==='未处理'?'var(--danger)':'var(--neon-cyan)'}">${alert.status}</td>
+        </tr>
+      `).join('');
+      // 统计
+      document.getElementById('historyAlertCount').textContent = historyAlerts.length;
+      document.getElementById('historyAlertUnresolved').textContent = historyAlerts.filter(a=>a.status==='未处理').length;
+      document.getElementById('historyAlertResolved').textContent = historyAlerts.filter(a=>a.status==='已处理').length;
+    }
+    function getAlertLevelColor(level) {
+      switch(level) {
+        case '紧急': return 'var(--danger)';
+        case '重要': return 'var(--warn)';
+        case '提示': return '#666';
+        default: return 'var(--neon-blue)';
+      }
+    }
+    // 设备管理表格渲染
+    function renderDeviceTable() {
+      const tbody = document.getElementById('deviceTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = robots.map(r => `
+        <tr>
+          <td>${r.name}</td>
+          <td>${r.battery}%</td>
+          <td style="color:${r.status==='online' ? (r.task==='巡检中'?'var(--neon-green)':(r.task==='空闲'?'var(--warn)':(r.task==='充电中'?'var(--warn)':'var(--neon-blue)'))) : '#666'}">${r.task}</td>
+          <td>${r.status==='online' ? (90+Math.floor(Math.random()*10))+'%' : '--'}</td>
+          <td><button onclick="openRobotDetailModal(${r.id})">详情</button></td>
+        </tr>
+      `).join('');
+    }
+    
+    // 机器人详情模态框相关函数
+    let currentRobotDetail = null;
+    let currentLogFilter = 'all';
+    
+    function openRobotDetailModal(robotId) {
+      const robot = robots.find(r => r.id === robotId);
+      if (!robot) return;
+      
+      currentRobotDetail = robot;
+      const modal = document.getElementById('robotDetailModal');
+      const modalTitle = document.getElementById('robotDetailTitle');
+      
+      // 设置模态框标题
+      modalTitle.textContent = `${robot.name} - 详细信息`;
+      
+      // 填充状态摘要数据
+      document.getElementById('robotMode').textContent = robot.details.mode;
+      document.getElementById('robotSpeed').textContent = robot.details.speed;
+      document.getElementById('robotBattery').textContent = `${robot.battery}%`;
+      document.getElementById('robotBatteryTime').textContent = `续航: ${robot.details.batteryTime}`;
+      
+      // 填充传感器数据
+      document.getElementById('radarFront').textContent = robot.details.radar.front;
+      document.getElementById('radarBack').textContent = robot.details.radar.back;
+      document.getElementById('radarLeft').textContent = robot.details.radar.left;
+      document.getElementById('radarRight').textContent = robot.details.radar.right;
+      
+      document.getElementById('imuX').textContent = robot.details.imu.x;
+      document.getElementById('imuY').textContent = robot.details.imu.y;
+      document.getElementById('imuZ').textContent = robot.details.imu.z;
+      
+      document.getElementById('envTemp').textContent = robot.details.environment.temp;
+      document.getElementById('envHumidity').textContent = robot.details.environment.humidity;
+      document.getElementById('coreTemp').textContent = robot.details.environment.coreTemp;
+      
+      // 填充当前任务信息
+      document.getElementById('currentTaskName').textContent = robot.details.currentTask.name;
+      document.getElementById('currentTaskProgress').textContent = robot.details.currentTask.progress;
+      document.getElementById('nextTarget').textContent = robot.details.currentTask.nextTarget;
+      document.getElementById('estimatedCompletion').textContent = robot.details.currentTask.completion;
+      
+      // 填充故障码
+      document.getElementById('faultCodes').textContent = robot.details.faultCodes;
+      document.getElementById('faultCodes').style.color = robot.details.faultCodes === '无故障码' ? 'var(--neon-green)' : 'var(--danger)';
+      
+      // 渲染日志流
+      renderRobotLogStream();
+      
+      // 显示模态框
+      modal.classList.add('active');
+      
+      // 点击模态框外部关闭
+      modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+          closeRobotDetailModal();
+        }
+      });
+    }
+    
+    function closeRobotDetailModal() {
+      const modal = document.getElementById('robotDetailModal');
+      modal.classList.remove('active');
+      currentRobotDetail = null;
+      currentLogFilter = 'all';
+    }
+    
+    function renderRobotLogStream() {
+      if (!currentRobotDetail) return;
+      
+      const logContainer = document.getElementById('robotLogStream');
+      let filteredLogs = currentRobotDetail.details.logs;
+      
+      // 根据筛选条件过滤日志
+      if (currentLogFilter !== 'all') {
+        filteredLogs = currentRobotDetail.details.logs.filter(log => log.level === currentLogFilter);
+      }
+      
+      logContainer.innerHTML = filteredLogs.map(log => {
+        const levelColor = getLogLevelColor(log.level);
+        return `<div style="margin-bottom:6px;padding:4px 8px;border-radius:4px;background:rgba(0,170,255,0.1);border-left:3px solid ${levelColor};">
+          <span style="color:${levelColor};font-weight:600;">[${log.time}]</span>
+          <span style="color:#ffffff;"> ${log.message}</span>
+        </div>`;
+      }).join('');
+    }
+    
+    function filterRobotLogs(level) {
+      currentLogFilter = level;
+      renderRobotLogStream();
+    }
+    
+    function getLogLevelColor(level) {
+      switch(level) {
+        case 'info': return 'var(--neon-green)';
+        case 'warn': return 'var(--warn)';
+        case 'error': return 'var(--danger)';
+        default: return 'var(--neon-blue)';
+      }
+    }
+    
+    // 模式切换相关
+    let currentControlMode = 'auto';
+    function toggleModeMenu() {
+      const menu = document.getElementById('modeMenu');
+      menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+      // 点击外部关闭
+      if (menu.style.display === 'block') {
+        setTimeout(() => {
+          document.addEventListener('click', closeModeMenu, { once: true });
+        }, 0);
+      }
+    }
+    function closeModeMenu(e) {
+      const menu = document.getElementById('modeMenu');
+      const btn = document.getElementById('modeSwitchBtn');
+      if (menu && !menu.contains(e.target) && e.target !== btn) {
+        menu.style.display = 'none';
+      }
+    }
+    function setControlMode(mode) {
+      currentControlMode = mode;
+      document.getElementById('modeMenu').style.display = 'none';
+      updateControlModePanel();
+    }
+    function updateControlModePanel() {
+      const autoPanel = document.getElementById('autoModePanel');
+      const manualPanel = document.getElementById('manualModePanel');
+      if (currentControlMode === 'auto') {
+        autoPanel.style.display = 'inline-flex';
+        manualPanel.style.display = 'none';
+      } else {
+        autoPanel.style.display = 'none';
+        manualPanel.style.display = 'inline-flex';
+      }
+    }
+    // === 控制模块功能实现 ===
+    
+    // 任务控制
+    function showTaskControl() {
+      const modal = document.getElementById('taskControlModal');
+      modal.classList.add('active');
+      renderTaskControlGrid();
+      
+      modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+          closeTaskControlModal();
+        }
+      });
+    }
+    
+    function closeTaskControlModal() {
+      document.getElementById('taskControlModal').classList.remove('active');
+    }
+    
+    function renderTaskControlGrid() {
+      const grid = document.getElementById('taskControlGrid');
+      grid.innerHTML = tasks.map(task => `
+        <div class="task-card ${task.status === '进行中' ? 'active' : ''}" onclick="selectTask(${task.id})">
+          <div class="task-card-title">${task.name}</div>
+          <div class="task-card-desc">${task.description}</div>
+          <div class="task-card-status">状态: ${task.status} | 进度: ${task.progress}%</div>
+        </div>
+      `).join('');
+    }
+    
+    let selectedTaskId = null;
+    function selectTask(taskId) {
+      selectedTaskId = taskId;
+      document.querySelectorAll('.task-card').forEach(card => card.classList.remove('active'));
+      event.target.closest('.task-card').classList.add('active');
+    }
+    
+    function startCurrentTask() {
+      if (selectedTaskId) {
+        const task = tasks.find(t => t.id === selectedTaskId);
+        if (task) {
+          task.status = '进行中';
+          addLog(`[${getCurrentTime()}] [任务] 启动任务: ${task.name}`);
+          renderTaskControlGrid();
+          showNotification('任务启动成功！', 'success');
+        }
+      } else {
+        showNotification('请先选择一个任务', 'warn');
+      }
+    }
+    
+    function pauseCurrentTask() {
+      if (selectedTaskId) {
+        const task = tasks.find(t => t.id === selectedTaskId);
+        if (task && task.status === '进行中') {
+          task.status = '暂停';
+          addLog(`[${getCurrentTime()}] [任务] 暂停任务: ${task.name}`);
+          renderTaskControlGrid();
+          showNotification('任务已暂停', 'warn');
+        }
+      }
+    }
+    
+    function stopCurrentTask() {
+      if (selectedTaskId) {
+        const task = tasks.find(t => t.id === selectedTaskId);
+        if (task) {
+          task.status = '停止';
+          addLog(`[${getCurrentTime()}] [任务] 停止任务: ${task.name}`);
+          renderTaskControlGrid();
+          showNotification('任务已停止', 'warn');
+        }
+      }
+    }
+    
+    // 目标点设置
+    let targetPoints = [];
+    
+    function showTargetSetting() {
+      const modal = document.getElementById('targetModal');
+      modal.classList.add('active');
+      updateTargetDisplay();
+      
+      modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+          closeTargetModal();
+        }
+      });
+    }
+    
+    function closeTargetModal() {
+      document.getElementById('targetModal').classList.remove('active');
+    }
+    
+    function addTargetOnClick(event) {
+      const map = document.getElementById('targetMap');
+      const rect = map.getBoundingClientRect();
+      const x = ((event.clientX - rect.left) / rect.width * 100);
+      const y = ((event.clientY - rect.top) / rect.height * 100);
+      
+      const point = {
+        id: Date.now(),
+        x: x,
+        y: y,
+        name: `目标点${targetPoints.length + 1}`
+      };
+      
+      targetPoints.push(point);
+      renderTargetPoints();
+      updateTargetDisplay();
+    }
+    
+    function renderTargetPoints() {
+      const map = document.getElementById('targetMap');
+      // 清除现有点
+      map.querySelectorAll('.path-point').forEach(p => p.remove());
+      
+      targetPoints.forEach(point => {
+        const pointEl = document.createElement('div');
+        pointEl.className = 'path-point';
+        pointEl.style.left = point.x + '%';
+        pointEl.style.top = point.y + '%';
+        pointEl.title = point.name;
+        pointEl.onclick = (e) => {
+          e.stopPropagation();
+          removeTargetPoint(point.id);
+        };
+        map.appendChild(pointEl);
+      });
+    }
+    
+    function updateTargetDisplay() {
+      document.getElementById('targetCount').textContent = targetPoints.length;
+      const list = document.getElementById('targetPointsList');
+      if (targetPoints.length === 0) {
+        list.innerHTML = '<div style="color:var(--neon-blue);font-size:0.9rem;">暂无目标点</div>';
+      } else {
+        list.innerHTML = targetPoints.map(point => 
+          `<div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:0.85rem;">
+            <span>${point.name}</span>
+            <span style="color:var(--neon-green);">X:${point.x.toFixed(1)} Y:${point.y.toFixed(1)}</span>
+          </div>`
+        ).join('');
+      }
+    }
+    
+    function addTargetPoint() {
+      const x = Math.random() * 80 + 10;
+      const y = Math.random() * 80 + 10;
+      const point = {
+        id: Date.now(),
+        x: x,
+        y: y,
+        name: `目标点${targetPoints.length + 1}`
+      };
+      targetPoints.push(point);
+      renderTargetPoints();
+      updateTargetDisplay();
+    }
+    
+    function clearTargetPoints() {
+      targetPoints = [];
+      renderTargetPoints();
+      updateTargetDisplay();
+      showNotification('已清除所有目标点', 'success');
+    }
+    
+    function saveTargetPoints() {
+      if (targetPoints.length > 0) {
+        addLog(`[${getCurrentTime()}] [路径] 保存了${targetPoints.length}个目标点`);
+        showNotification('目标点已保存', 'success');
+      } else {
+        showNotification('没有目标点可保存', 'warn');
+      }
+    }
+    
+    function removeTargetPoint(pointId) {
+      targetPoints = targetPoints.filter(p => p.id !== pointId);
+      renderTargetPoints();
+      updateTargetDisplay();
+    }
+    
+    // 路径规划
+    function showPathPlanning() {
+      const modal = document.getElementById('pathPlanningModal');
+      modal.classList.add('active');
+      
+      modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+          closePathPlanningModal();
+        }
+      });
+    }
+    
+    function closePathPlanningModal() {
+      document.getElementById('pathPlanningModal').classList.remove('active');
+    }
+    
+    function calculatePath() {
+      const length = Math.random() * 100 + 50;
+      const time = (length / 30).toFixed(1);
+      const points = Math.floor(length / 10);
+      
+      document.getElementById('pathLength').textContent = length.toFixed(1);
+      document.getElementById('pathTime').textContent = time + '分钟';
+      document.getElementById('pathPoints').textContent = points;
+      
+      addLog(`[${getCurrentTime()}] [路径] 计算路径完成，长度${length.toFixed(1)}m`);
+      showNotification('路径计算完成', 'success');
+    }
+    
+    function optimizePath() {
+      showNotification('路径优化完成', 'success');
+      addLog(`[${getCurrentTime()}] [路径] 路径优化完成`);
+    }
+    
+    function clearPath() {
+      document.getElementById('pathLength').textContent = '0';
+      document.getElementById('pathTime').textContent = '--';
+      document.getElementById('pathPoints').textContent = '0';
+      showNotification('路径已清除', 'success');
+    }
+    
+    // 方向控制（摇杆）
+    let joystickData = { x: 0, y: 0, angle: 0 };
+    let isDragging = false;
+    
+    function showJoystick() {
+      const modal = document.getElementById('joystickModal');
+      modal.classList.add('active');
+      initJoystick();
+      
+      modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+          closeJoystickModal();
+        }
+      });
+    }
+    
+    function closeJoystickModal() {
+      document.getElementById('joystickModal').classList.remove('active');
+    }
+    
+    function initJoystick() {
+      const container = document.getElementById('joystickContainer');
+      const knob = document.getElementById('joystickKnob');
+      
+      knob.addEventListener('mousedown', startDrag);
+      document.addEventListener('mousemove', drag);
+      document.addEventListener('mouseup', stopDrag);
+      
+      function startDrag(e) {
+        isDragging = true;
+        e.preventDefault();
+      }
+      
+      function drag(e) {
+        if (!isDragging) return;
+        
+        const rect = container.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const maxDistance = rect.width / 2 - 30;
+        
+        let deltaX = e.clientX - centerX;
+        let deltaY = e.clientY - centerY;
+        const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+        
+        if (distance > maxDistance) {
+          deltaX = (deltaX / distance) * maxDistance;
+          deltaY = (deltaY / distance) * maxDistance;
+        }
+        
+        knob.style.transform = `translate(calc(-50% + ${deltaX}px), calc(-50% + ${deltaY}px))`;
+        
+        joystickData.x = (deltaX / maxDistance * 100).toFixed(0);
+        joystickData.y = (-deltaY / maxDistance * 100).toFixed(0);
+        joystickData.angle = (Math.atan2(-deltaY, deltaX) * 180 / Math.PI).toFixed(0);
+        
+        updateJoystickDisplay();
+      }
+      
+      function stopDrag() {
+        isDragging = false;
+      }
+    }
+    
+    function updateJoystickDisplay() {
+      document.getElementById('joystickX').textContent = joystickData.x;
+      document.getElementById('joystickY').textContent = joystickData.y;
+      document.getElementById('joystickAngle').textContent = joystickData.angle + '°';
+    }
+    
+    function resetJoystick() {
+      const knob = document.getElementById('joystickKnob');
+      knob.style.transform = 'translate(-50%, -50%)';
+      joystickData = { x: 0, y: 0, angle: 0 };
+      updateJoystickDisplay();
+    }
+    
+    // 速度调节
+    function showSpeedControl() {
+      const modal = document.getElementById('speedModal');
+      modal.classList.add('active');
+      initSpeedControl();
+      
+      modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+          closeSpeedModal();
+        }
+      });
+    }
+    
+    function closeSpeedModal() {
+      document.getElementById('speedModal').classList.remove('active');
+    }
+    
+    function initSpeedControl() {
+      const slider = document.getElementById('speedSlider');
+      slider.addEventListener('input', function(e) {
+        updateSpeedDisplay(e.target.value);
+      });
+    }
+    
+    function updateSpeedDisplay(speed) {
+      document.getElementById('speedValue').textContent = speed;
+      addLog(`[${getCurrentTime()}] [控制] 设置速度为${speed}m/s`);
+    }
+    
+    function setSpeed(speed) {
+      document.getElementById('speedSlider').value = speed;
+      updateSpeedDisplay(speed);
+      showNotification(`速度设置为${speed}m/s`, 'success');
+    }
+    
+    // 云台控制
+    let gimbalPosition = { horizontal: 0, vertical: 0 };
+    
+    function showGimbalControl() {
+      const modal = document.getElementById('gimbalModal');
+      modal.classList.add('active');
+      
+      modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+          closeGimbalModal();
+        }
+      });
+    }
+    
+    function closeGimbalModal() {
+      document.getElementById('gimbalModal').classList.remove('active');
+    }
+    
+    function gimbalMove(direction) {
+      const step = 15;
+      switch(direction) {
+        case 'up':
+          gimbalPosition.vertical = Math.min(90, gimbalPosition.vertical + step);
+          break;
+        case 'down':
+          gimbalPosition.vertical = Math.max(-90, gimbalPosition.vertical - step);
+          break;
+        case 'left':
+          gimbalPosition.horizontal = Math.max(-180, gimbalPosition.horizontal - step);
+          break;
+        case 'right':
+          gimbalPosition.horizontal = Math.min(180, gimbalPosition.horizontal + step);
+          break;
+        case 'center':
+          gimbalPosition = { horizontal: 0, vertical: 0 };
+          break;
+      }
+      
+      document.getElementById('gimbalHorizontal').textContent = gimbalPosition.horizontal + '°';
+      document.getElementById('gimbalVertical').textContent = gimbalPosition.vertical + '°';
+      
+      addLog(`[${getCurrentTime()}] [云台] 移动到 H:${gimbalPosition.horizontal}° V:${gimbalPosition.vertical}°`);
+    }
+    
+    function resetGimbal() {
+      gimbalPosition = { horizontal: 0, vertical: 0 };
+      document.getElementById('gimbalHorizontal').textContent = '0°';
+      document.getElementById('gimbalVertical').textContent = '0°';
+      showNotification('云台已重置到中心位置', 'success');
+    }
+    
+    // 灯光控制
+    let lightStates = {
+      front: false,
+      rear: false,
+      warning: false,
+      laser: false,
+      status: true
+    };
+    
+    function showLightControl() {
+      const modal = document.getElementById('lightModal');
+      modal.classList.add('active');
+      
+      modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+          closeLightModal();
+        }
+      });
+    }
+    
+    function closeLightModal() {
+      document.getElementById('lightModal').classList.remove('active');
+    }
+    
+    function toggleLight(type, state) {
+      lightStates[type] = state;
+      addLog(`[${getCurrentTime()}] [灯光] ${type}灯${state ? '开启' : '关闭'}`);
+    }
+    
+    function setBrightness(type, value) {
+      document.getElementById(type + 'Brightness').textContent = value + '%';
+      addLog(`[${getCurrentTime()}] [灯光] ${type}灯亮度设置为${value}%`);
+    }
+    
+    function setFrequency(type, value) {
+      document.getElementById(type + 'Freq').textContent = value + 'Hz';
+      addLog(`[${getCurrentTime()}] [灯光] ${type}灯频率设置为${value}Hz`);
+    }
+    
+    function setPower(type, value) {
+      document.getElementById(type + 'Power').textContent = value + '%';
+      addLog(`[${getCurrentTime()}] [灯光] ${type}功率设置为${value}%`);
+    }
+    
+    function setStatusColor(color) {
+      addLog(`[${getCurrentTime()}] [灯光] 状态灯颜色设置为${color}`);
+    }
+    
+    function toggleAllLights() {
+      const allOn = Object.values(lightStates).every(state => state);
+      Object.keys(lightStates).forEach(type => {
+        lightStates[type] = !allOn;
+        const checkbox = document.getElementById(type + 'Light');
+        if (checkbox) checkbox.checked = !allOn;
+      });
+      addLog(`[${getCurrentTime()}] [灯光] 全部灯光${allOn ? '关闭' : '开启'}`);
+      showNotification(`全部灯光已${allOn ? '关闭' : '开启'}`, 'success');
+    }
+    
+    function emergencyLight() {
+      // 开启紧急照明
+      ['front', 'rear', 'warning'].forEach(type => {
+        lightStates[type] = true;
+        const checkbox = document.getElementById(type + 'Light');
+        if (checkbox) checkbox.checked = true;
+      });
+      addLog(`[${getCurrentTime()}] [灯光] 紧急照明启动`);
+      showNotification('紧急照明已启动', 'warn');
+    }
+    
+    // 功能按钮
+    let functionStates = {};
+    
+    function showFunctionButtons() {
+      const modal = document.getElementById('functionModal');
+      modal.classList.add('active');
+      
+      modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+          closeFunctionModal();
+        }
+      });
+    }
+    
+    function closeFunctionModal() {
+      document.getElementById('functionModal').classList.remove('active');
+    }
+    
+    function toggleFunction(type) {
+      functionStates[type] = !functionStates[type];
+      const btn = document.getElementById(type + 'Btn');
+      
+      if (functionStates[type]) {
+        btn.classList.add('active');
+        addLog(`[${getCurrentTime()}] [功能] ${getFunctionName(type)}已启动`);
+        showNotification(`${getFunctionName(type)}已启动`, 'success');
+      } else {
+        btn.classList.remove('active');
+        addLog(`[${getCurrentTime()}] [功能] ${getFunctionName(type)}已停止`);
+        showNotification(`${getFunctionName(type)}已停止`, 'warn');
+      }
+    }
+    
+    function getFunctionName(type) {
+      const names = {
+        arm: '机械臂',
+        camera: '拍照功能',
+        voice: '语音播报',
+        sensor: '传感器扫描',
+        emergency: '紧急停止',
+        auto: '自动导航',
+        cleaning: '清洁模式',
+        mapping: '建图模式',
+        charge: '返回充电'
+      };
+      return names[type] || type;
+    }
+    // 初始化时根据默认模式显示
+    window.addEventListener('DOMContentLoaded', updateControlModePanel);
+    
+    // 语音对话相关功能
+    let isRecording = false;
+    let recognition = null;
+    
+    function toggleVoiceInput() {
+      const voiceBtn = document.getElementById('voiceBtn');
+      const voiceStatus = document.getElementById('voiceStatus');
+      
+      if (!isRecording) {
+        startVoiceRecognition();
+        voiceBtn.style.background = 'linear-gradient(45deg, var(--danger), #ff6666)';
+        voiceBtn.innerHTML = `
+          <svg width="14" height="14" viewBox="0 0 24 24" style="margin-right:4px;vertical-align:middle;">
+            <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>
+          </svg>
+          停止
+        `;
+        voiceStatus.style.display = 'block';
+        isRecording = true;
+      } else {
+        stopVoiceRecognition();
+        voiceBtn.style.background = 'linear-gradient(45deg, var(--neon-green), var(--neon-cyan))';
+        voiceBtn.innerHTML = `
+          <svg width="14" height="14" viewBox="0 0 24 24" style="margin-right:4px;vertical-align:middle;">
+            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" fill="currentColor"/>
+            <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" fill="currentColor"/>
+          </svg>
+          语音
+        `;
+        voiceStatus.style.display = 'none';
+        isRecording = false;
+      }
+    }
+    
+    function startVoiceRecognition() {
+      if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = 'zh-CN';
+        
+        recognition.onresult = function(event) {
+          let finalTranscript = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            if (event.results[i].isFinal) {
+              finalTranscript += event.results[i][0].transcript;
+            }
+          }
+          if (finalTranscript) {
+            document.getElementById('textInput').value = finalTranscript;
+          }
+        };
+        
+        recognition.onerror = function(event) {
+          console.error('语音识别错误:', event.error);
+          showNotification('语音识别失败，请重试', 'error');
+          toggleVoiceInput();
+        };
+        
+        recognition.start();
+      } else {
+        showNotification('您的浏览器不支持语音识别功能', 'error');
+      }
+    }
+    
+    function stopVoiceRecognition() {
+      if (recognition) {
+        recognition.stop();
+        recognition = null;
+      }
+    }
+    
+    function sendMessage() {
+      const textInput = document.getElementById('textInput');
+      const message = textInput.value.trim();
+      
+      if (message) {
+        addChatMessage('用户', message, 'user');
+        textInput.value = '';
+        
+        // 模拟系统回复
+        setTimeout(() => {
+          const response = generateSystemResponse(message);
+          addChatMessage('系统', response, 'system');
+        }, 1000);
+      }
+    }
+    
+    function addChatMessage(sender, message, type) {
+      const chatMessages = document.getElementById('chatMessages');
+      const messageElement = document.createElement('div');
+      const color = type === 'user' ? 'var(--neon-cyan)' : 'var(--neon-green)';
+      const bgColor = type === 'user' ? 'rgba(0,170,255,0.1)' : 'rgba(0,255,153,0.1)';
+      
+      messageElement.innerHTML = `
+        <div style="margin-bottom:8px;padding:6px 10px;background:${bgColor};border-radius:8px;border-left:3px solid ${color};">
+          <span style="color:${color};font-weight:600;">[${sender}]</span> ${message}
+        </div>
+      `;
+      
+      chatMessages.appendChild(messageElement);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    
+    function generateSystemResponse(message) {
+      // 简单的关键词匹配回复
+      const responses = {
+        '状态': '所有机器人运行正常，系统状态良好',
+        '电量': '机器人A电量87%，机器人B电量62%，其他机器人电量正常',
+        '任务': '当前有4个任务在执行，2个任务待执行',
+        '告警': '当前有2个未处理告警，请及时处理',
+        '模式': '已收到模式切换指令，正在执行',
+        '充电': '机器人D和机器人J正在充电中',
+        '巡检': '巡检任务正在正常执行中，已完成65%',
+        '帮助': '我可以帮您查询机器人状态、任务信息、告警信息等，您可以语音或文字与我交流'
+      };
+      
+      for (const keyword in responses) {
+        if (message.includes(keyword)) {
+          return responses[keyword];
+        }
+      }
+      
+      return '收到您的指令，正在处理中...';
+    }
+    
+    // 支持回车键发送消息
+    document.addEventListener('DOMContentLoaded', function() {
+      const textInput = document.getElementById('textInput');
+      if (textInput) {
+        textInput.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') {
+            sendMessage();
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html> 
